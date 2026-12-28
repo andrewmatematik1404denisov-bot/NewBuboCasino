@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuboGram — Казино подарков</title>
+<link rel="icon" type="image/png" href="buba.png">
+<link rel="apple-touch-icon" href="buba.png">
+<link rel="shortcut icon" type="image/png" href="buba.png">
+<style>
+  :root{
+    --accent:#38bdf8;--accent-2:#0ea5e9;--accent-b:#7dd3fc;
+    --glow:rgba(56,189,248,.35);--glow-s:rgba(56,189,248,.55);--glow-w:rgba(56,189,248,.18);
+    --panel:#0f1a2e;--panel-d:#0a1424;--panel-h:#162844;
+    --border:#1e3a5f;--border-b:#2563eb;
+    --text:#bae6fd;--text-m:#7ba0c9;--text-d:#4a6b8a;--dark:#0a1424;
+  }
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at 50% 0%,#0c2a4a 0%,#081a2e 55%,#050e18 100%);
+    color:#fff;min-height:100vh;padding:24px 16px 60px;-webkit-font-smoothing:antialiased}
+
+  .bg-usernames{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  .bg-major{font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:clamp(140px, 26vw, 420px);font-weight:900;color:#60a5fa;letter-spacing:-0.05em;line-height:1;
+    user-select:none;white-space:nowrap;opacity:0.1;
+    animation:majorFloat 45s ease-in-out infinite alternate, majorShimmer 5s ease-in-out infinite alternate;
+    will-change:transform, opacity, text-shadow}
+  @keyframes majorFloat{0%{transform:translate(-6%, 8%) rotate(-5deg)}100%{transform:translate(6%, -8%) rotate(5deg)}}
+  @keyframes majorShimmer{0%{opacity:0.06;text-shadow:0 0 30px rgba(56,189,248,.15)}100%{opacity:0.18;text-shadow:0 0 90px rgba(56,189,248,.65), 0 0 140px rgba(14,165,233,.45)}}
+
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .snow span{position:absolute;top:-20px;
+    background:radial-gradient(circle,rgba(191,219,254,.95) 0%,rgba(191,219,254,0) 70%);
+    border-radius:50%;animation:snowfall linear infinite;will-change:transform}
+  @keyframes snowfall{0%{transform:translateY(-10vh) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(110vh) translateX(30px);opacity:0}}
+
+  .star-ic{width:1em;height:1em;object-fit:contain;vertical-align:-0.16em;margin:0 1px;display:inline-block}
+
+  header{max-width:900px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative}
+  .logo{font-size:26px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+  .logo-img{width:38px;height:38px;object-fit:contain;border-radius:8px;
+    filter:drop-shadow(0 0 12px rgba(56,189,248,.55))}
+  .logo em{color:var(--accent);font-style:normal}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .balance{background:linear-gradient(135deg,#1e3a5f,#12203a);border:1px solid var(--border-b);
+    padding:9px 18px;border-radius:999px;font-weight:800;color:var(--accent);font-size:16px;
+    box-shadow:0 0 24px var(--glow-w);white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .balance img{width:20px;height:20px;object-fit:contain}
+  .mute-btn{width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--border);
+    cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+    transition:.15s;padding:0;font-family:inherit;color:var(--accent)}
+  .mute-btn:hover{background:var(--panel-h);border-color:var(--border-b);transform:scale(1.05)}
+  .mute-btn.off{opacity:.45}
+
+  .tabs{max-width:900px;margin:0 auto 22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+  .tab{padding:12px 28px;font-size:15px;font-weight:700;background:var(--panel);
+    border:1px solid var(--border);border-radius:12px;cursor:pointer;color:var(--text-m);
+    font-family:inherit;transition:.15s}
+  .tab:hover{background:var(--panel-h);border-color:var(--border-b);color:#fff}
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);
+    border-color:transparent;box-shadow:0 4px 20px var(--glow)}
+  .tab-content{max-width:900px;margin:0 auto;position:relative}
+
+  .roulette{position:relative;max-width:900px;margin:0 auto;height:172px;
+    background:linear-gradient(180deg,var(--panel-d),#060f1c);border:1px solid var(--border);border-radius:18px;
+    overflow:hidden;box-shadow:inset 0 0 50px rgba(0,0,0,.7),0 10px 40px rgba(0,0,0,.5)}
+  .strip{display:flex;gap:12px;padding:16px 0;height:100%;align-items:center;will-change:transform}
+  .card{flex:0 0 120px;width:120px;height:140px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
+  .card img.item-img{width:82px;height:82px;object-fit:contain;border-radius:8px}
+  .card-name{font-size:12px;color:var(--text-m);text-align:center;line-height:1.1}
+  .card.common{border-color:#1e5c3f;box-shadow:0 0 14px rgba(74,222,128,.22)}
+  .card.currency{border-color:var(--accent);box-shadow:0 0 20px rgba(56,189,248,.45);
+    background:linear-gradient(180deg,#0c2a4a,var(--panel))}
+  .card.nothing{border-color:var(--border);background:#060f1c}
+  .card .card-amount{font-size:13px;font-weight:800;color:var(--accent);display:flex;align-items:center;gap:3px}
+  .card .card-amount img{width:15px;height:15px;object-fit:contain}
+  .card .nothing-mark{font-size:46px;color:var(--text-d);line-height:1}
+
+  .pointer{position:absolute;top:0;bottom:0;left:50%;width:2px;
+    background:linear-gradient(180deg,transparent,var(--accent),transparent);transform:translateX(-50%);
+    pointer-events:none;z-index:5}
+  .pointer::before,.pointer::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:9px solid transparent}
+  .pointer::before{top:0;border-top-color:var(--accent)}
+  .pointer::after{bottom:0;border-bottom-color:var(--accent)}
+
+  .spin-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 8px;
+    padding:17px 52px;font-size:18px;font-weight:800;letter-spacing:1px;color:var(--dark);
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));border:none;border-radius:14px;cursor:pointer;
+    box-shadow:0 8px 30px var(--glow);transition:transform .15s,box-shadow .15s;font-family:inherit}
+  .spin-btn img{width:20px;height:20px;object-fit:contain}
+  .spin-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 44px var(--glow-s)}
+  .spin-btn:active:not(:disabled){transform:translateY(0)}
+  .spin-btn:disabled{opacity:.45;cursor:not-allowed}
+  .hint{text-align:center;color:var(--text-d);font-size:13px;margin-bottom:6px}
+  .bonus-btn{display:none;align-items:center;justify-content:center;gap:6px;margin:0 auto 6px;
+    padding:11px 26px;font-size:14px;font-weight:700;color:var(--text);background:var(--panel);
+    border:1px solid var(--border);border-radius:12px;cursor:pointer;font-family:inherit;transition:.15s}
+  .bonus-btn img{width:16px;height:16px;object-fit:contain}
+  .bonus-btn:hover{background:var(--panel-h);border-color:var(--border-b);color:#fff}
+
+  .section{max-width:900px;margin:44px auto 0;position:relative}
+  .section h2{font-size:17px;margin:0 0 16px;color:var(--text);font-weight:700;letter-spacing:.3px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+  .tile{background:var(--panel-d);border:1px solid var(--border);border-radius:16px;padding:14px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+  .tile img.item-img{width:78px;height:78px;object-fit:contain}
+  .tile .t-name{font-size:13px;color:#ddd;font-weight:600}
+  .tile .t-price{font-size:12px;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:3px}
+  .tile .t-price img{width:14px;height:14px;object-fit:contain}
+  .tile .t-chance{font-size:11px;color:var(--text-d)}
+  .tile.common{border-color:#1e5c3f}
+  .tile.currency{border-color:#0c4a6e;background:linear-gradient(180deg,#0c2a4a,var(--panel-d))}
+  .tile.nothing{border-color:var(--border);background:#060f1c}
+  .tile .nothing-mark.large{font-size:52px;color:var(--text-d);line-height:1;height:78px;display:flex;align-items:center;justify-content:center}
+  .count-badge{position:absolute;top:8px;right:8px;background:var(--accent);color:var(--dark);
+    font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+  .tile-actions{display:flex;gap:4px;margin-top:6px;width:100%}
+  .sell-btn{flex:1;padding:5px 4px;font-size:10px;font-weight:700;background:var(--panel-h);color:var(--text);
+    border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s}
+  .sell-btn:hover{background:#1e3a5f;color:#fff}
+  .upg-btn{flex:1;padding:5px 4px;font-size:10px;font-weight:700;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;border-radius:8px;
+    cursor:pointer;font-family:inherit;transition:.15s}
+  .upg-btn:hover{filter:brightness(1.15)}
+  .empty{grid-column:1/-1;text-align:center;color:var(--text-d);padding:26px;
+    border:1px dashed var(--border);border-radius:16px;font-size:14px}
+  .sell-all{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 0;
+    padding:11px 30px;font-size:14px;font-weight:700;background:var(--panel);color:var(--accent);
+    border:1px solid var(--border);border-radius:12px;cursor:pointer;font-family:inherit;transition:.15s}
+  .sell-all img{width:16px;height:16px;object-fit:contain}
+  .sell-all:hover{background:var(--panel-h);border-color:var(--accent)}
+  footer{text-align:center;color:var(--text-d);font-size:12px;margin-top:56px;position:relative}
+
+  .modal{position:fixed;inset:0;background:rgba(3,8,16,.88);display:none;align-items:center;
+    justify-content:center;z-index:100;backdrop-filter:blur(5px);padding:20px}
+  .modal.show{display:flex}
+  .modal-card{background:linear-gradient(180deg,#12203a,var(--panel-d));border:1px solid var(--border);
+    border-radius:24px;padding:34px 44px;text-align:center;box-shadow:0 0 70px rgba(56,189,248,.35);
+    animation:pop .42s cubic-bezier(.2,1.5,.4,1);max-width:340px;width:100%}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-card .win-title{font-size:13px;letter-spacing:3px;color:var(--text-d);
+    text-transform:uppercase;margin-bottom:14px;font-weight:700}
+  .modal-card img.win-img{width:130px;height:130px;object-fit:contain;
+    filter:drop-shadow(0 6px 20px rgba(56,189,248,.5))}
+  .modal-card h3{margin:12px 0 4px;font-size:22px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .modal-card h3 img{width:26px;height:26px;object-fit:contain}
+  .modal-rarity{font-size:13px;font-weight:700;margin-bottom:20px}
+  .modal-card button{padding:13px 40px;font-size:15px;font-weight:800;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;
+    border-radius:12px;cursor:pointer;font-family:inherit;transition:.15s}
+  .modal-card button:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow-s)}
+
+  .upgrade-card{max-width:520px;padding:26px 24px;max-height:92vh;overflow-y:auto}
+  .upgrade-card .win-title{margin-bottom:6px}
+  .upg-hint{font-size:11px;color:var(--text-d);text-align:center;margin-bottom:14px}
+  .upg-source{display:flex;justify-content:center;margin-bottom:8px}
+  .src-card{background:linear-gradient(180deg,#0c2a4a,var(--panel-d));border:1px solid var(--accent);
+    border-radius:14px;padding:10px 20px;display:flex;align-items:center;gap:12px;
+    box-shadow:0 0 20px rgba(56,189,248,.3);transition:.25s}
+  .src-card.consumed{opacity:.35;box-shadow:none;border-color:var(--border)}
+  .src-card img{width:44px;height:44px;object-fit:contain}
+  .src-info{text-align:left}
+  .src-name{font-weight:700;font-size:14px}
+  .src-price{font-size:12px;color:var(--accent);display:flex;align-items:center;gap:3px;margin-top:2px}
+  .src-price img{width:13px;height:13px;object-fit:contain}
+  .upg-arrow{text-align:center;color:var(--accent);font-size:22px;margin:4px 0 10px;line-height:1}
+  .upg-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px;margin-bottom:14px}
+  .upg-target{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 8px;
+    cursor:pointer;color:#fff;font-family:inherit;display:flex;flex-direction:column;
+    align-items:center;gap:4px;transition:.15s}
+  .upg-target:hover:not(.disabled){border-color:var(--accent);background:var(--panel-h);transform:translateY(-2px)}
+  .upg-target.disabled{opacity:.4;cursor:not-allowed}
+  .upg-target .u-img{width:60px;height:60px;object-fit:contain}
+  .upg-target .u-name{font-size:13px;font-weight:700}
+  .upg-target .u-price{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:2px}
+  .upg-target .u-price img{width:11px;height:11px;object-fit:contain}
+  .upg-target .u-chance{font-size:11px;color:var(--accent);font-weight:700}
+  .upg-target .u-fee{font-size:10px;color:var(--text-d);display:flex;align-items:center;gap:2px}
+  .upg-target .u-fee img{width:10px;height:10px;object-fit:contain}
+  .wheel-wrap{position:relative;width:220px;height:220px;margin:10px auto 8px}
+  .wheel-svg{width:100%;height:100%;display:block;will-change:transform}
+  .wheel-pointer{position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;
+    border-top:26px solid var(--accent);filter:drop-shadow(0 4px 10px rgba(56,189,248,.85));z-index:10}
+  .wheel-info{text-align:center;margin-top:6px}
+  .wheel-info-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+  .wheel-info-line img{width:32px;height:32px;object-fit:contain}
+  .wi-arrow{color:var(--accent);font-size:20px;font-weight:800}
+  .wi-name{color:#ddd;font-weight:700;font-size:14px}
+  .wheel-info-sub{font-size:12px;color:var(--text-d);display:flex;align-items:center;
+    justify-content:center;gap:4px}
+  .wheel-info-sub img{width:12px;height:12px;object-fit:contain}
+  .upg-result{text-align:center;font-weight:700;min-height:20px;font-size:14px;margin:10px 0}
+  .upg-result.success{color:#4ade80}
+  .upg-result.fail{color:#ef4444}
+  .upg-actions{display:flex;gap:10px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+  .upg-action-btn{padding:11px 28px;font-size:14px;font-weight:700;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;
+    border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s}
+  .upg-action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,.45)}
+  .upg-action-btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+  .upg-action-btn.secondary:hover{background:var(--panel-h);border-color:var(--border-b);color:#fff;
+    box-shadow:none;transform:none}
+
+  .mines-panel{background:var(--panel-d);border:1px solid var(--border);border-radius:18px;padding:26px 22px}
+  .mines-panel h2{margin:0 0 10px;text-align:center;font-size:22px;color:var(--accent)}
+  .mines-hint{font-size:12px;color:var(--text-d);text-align:center;margin:0 0 22px;line-height:1.6;max-width:520px;
+    margin-left:auto;margin-right:auto}
+  .mines-controls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+  .mines-controls label{display:flex;flex-direction:column;gap:5px;font-size:11px;
+    color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+  .mines-input{padding:11px 14px;font-size:16px;font-weight:700;background:var(--panel);color:var(--accent);
+    border:1px solid var(--border);border-radius:10px;font-family:inherit;width:120px;text-align:center}
+  .mines-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+  .mines-input:disabled{opacity:.5}
+  .mines-select{padding:11px 36px 11px 14px;font-size:15px;font-weight:700;background:var(--panel);color:#fff;
+    border:1px solid var(--border);border-radius:10px;font-family:inherit;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2338bdf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center}
+  .mines-select:focus{outline:none;border-color:var(--accent)}
+  .mines-select:disabled{opacity:.5;cursor:not-allowed}
+  .mines-start{padding:14px 34px;font-size:16px;font-weight:800;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;border-radius:12px;
+    cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 6px 20px var(--glow)}
+  .mines-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 30px var(--glow-s)}
+  .mines-start:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+  .mines-info{text-align:center;color:var(--text);font-size:14px;font-weight:600;
+    margin-bottom:14px;min-height:22px}
+  .mines-info .mi-num{color:var(--accent);font-weight:800}
+  .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;margin:0 auto 16px}
+  .mine-tile{aspect-ratio:1;background:linear-gradient(180deg,var(--panel-h),var(--panel));border:1px solid var(--border);
+    border-radius:12px;cursor:pointer;font-size:28px;display:flex;align-items:center;justify-content:center;
+    transition:all .15s;font-family:inherit;color:#fff;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.4);padding:0}
+  .mine-tile:hover:not(:disabled):not(.revealed):not(.mine){transform:translateY(-2px);
+    border-color:var(--accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.4),0 4px 16px rgba(56,189,248,.35)}
+  .mine-tile:active:not(:disabled):not(.revealed):not(.mine){transform:translateY(0)}
+  .mine-tile:disabled{cursor:default}
+  .mine-tile.revealed{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#4ade80;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);animation:popTile .3s cubic-bezier(.2,1.5,.4,1)}
+  .mine-tile.mine{background:linear-gradient(135deg,#ef4444,#dc2626);border-color:#f87171;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);animation:popTile .3s cubic-bezier(.2,1.5,.4,1)}
+  .mine-tile .mine-diamond{width:68%;height:68%;object-fit:contain;pointer-events:none;
+    filter:drop-shadow(0 0 8px rgba(56,189,248,.7))}
+  @keyframes popTile{0%{transform:scale(.7)}100%{transform:scale(1)}}
+  .mines-cashout{display:none;padding:14px 40px;font-size:16px;font-weight:800;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;border-radius:12px;
+    cursor:pointer;font-family:inherit;transition:.15s;margin:0 auto;
+    box-shadow:0 6px 24px rgba(56,189,248,.45)}
+  .mines-cashout:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 32px rgba(56,189,248,.6)}
+  .mines-cashout:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+  .mines-msg{text-align:center;font-size:16px;font-weight:800;margin-top:14px;min-height:24px}
+  .mines-msg.win{color:#4ade80}.mines-msg.lose{color:#ef4444}.mines-msg.info{color:var(--text)}
+
+  .bigwheel-panel{background:var(--panel-d);border:1px solid var(--border);border-radius:18px;padding:26px 22px}
+  .bigwheel-panel h2{margin:0 0 10px;text-align:center;font-size:22px;color:var(--accent)}
+  .bigwheel-hint{font-size:12px;color:var(--text-d);text-align:center;margin:0 0 22px;line-height:1.6;
+    max-width:520px;margin-left:auto;margin-right:auto}
+  .bigwheel-controls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+  .bigwheel-controls label{display:flex;flex-direction:column;gap:5px;font-size:11px;
+    color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+  .bigwheel-wrap{position:relative;width:340px;max-width:85vw;aspect-ratio:1;margin:24px auto 8px}
+  .big-wheel-svg{width:100%;height:100%;display:block;will-change:transform;
+    filter:drop-shadow(0 8px 30px rgba(56,189,248,.45))}
+  .big-wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;
+    border-top:32px solid var(--accent);
+    filter:drop-shadow(0 4px 12px rgba(56,189,248,.95));z-index:10}
+  .bigwheel-result{text-align:center;font-size:18px;font-weight:800;min-height:28px;
+    margin-top:16px;letter-spacing:.3px}
+  .bigwheel-result.win{color:#4ade80;text-shadow:0 0 20px rgba(74,222,128,.5)}
+  .bigwheel-result.lose{color:#ef4444}
+  .bigwheel-result.info{color:var(--accent)}
+  .bigwheel-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-m)}
+  .bigwheel-legend span{display:inline-flex;align-items:center;gap:6px}
+  .bigwheel-legend i{display:inline-block;width:14px;height:14px;border-radius:4px}
+
+  /* ===== UPGRADER GAME (gift → gift) ===== */
+  .upgrader-panel{background:var(--panel-d);border:1px solid var(--border);border-radius:18px;padding:26px 22px}
+  .upgrader-panel h2{margin:0 0 10px;text-align:center;font-size:22px;color:var(--accent)}
+  .upgrader-hint{font-size:12px;color:var(--text-d);text-align:center;margin:0 0 22px;line-height:1.6;
+    max-width:560px;margin-left:auto;margin-right:auto}
+  .upg-step{margin-bottom:18px}
+  .upg-step-title{font-size:13px;font-weight:800;color:var(--accent);
+    text-transform:uppercase;letter-spacing:1.2px;margin-bottom:14px;text-align:center}
+  .upg-gift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .upg-gift-btn{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:12px 8px;cursor:pointer;color:#fff;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:.15s;position:relative}
+  .upg-gift-btn:hover:not(.disabled){border-color:var(--accent);background:var(--panel-h);transform:translateY(-2px)}
+  .upg-gift-btn.disabled{opacity:.4;cursor:not-allowed}
+  .upg-gift-btn .u-img{width:60px;height:60px;object-fit:contain}
+  .upg-gift-btn .u-name{font-size:13px;font-weight:700}
+  .upg-gift-btn .u-price{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:2px}
+  .upg-gift-btn .u-price img{width:11px;height:11px;object-fit:contain}
+  .upg-gift-btn .u-chance{font-size:11px;color:var(--accent);font-weight:700}
+  .upg-gift-btn .u-fee{font-size:10px;color:var(--text-d);display:flex;align-items:center;gap:2px}
+  .upg-gift-btn .u-fee img{width:10px;height:10px;object-fit:contain}
+  .upg-gift-btn .count-badge{position:absolute;top:6px;right:6px;background:var(--accent);color:var(--dark);
+    font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
+  .upg-selected-line{display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:12px 20px;background:linear-gradient(180deg,#0c2a4a,var(--panel-d));
+    border:1px solid var(--accent);border-radius:12px;margin-bottom:14px;
+    font-weight:700;font-size:14px;flex-wrap:wrap;
+    box-shadow:0 0 20px rgba(56,189,248,.3)}
+  .upg-selected-line img{width:34px;height:34px;object-fit:contain}
+  .upg-info-line{text-align:center;font-size:14px;color:var(--text);margin-bottom:6px}
+  .upg-info-line .upg-mult{color:#fbbf24;font-weight:900;font-size:18px}
+  .upg-info-line .upg-fee-v{color:var(--accent);font-weight:800}
+  .upgrader-wrap{position:relative;width:320px;max-width:85vw;aspect-ratio:1;margin:20px auto 8px}
+  .upg-after{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .upg-back-btn{background:none;border:none;color:var(--text-m);font-size:13px;
+    cursor:pointer;font-family:inherit;padding:6px 12px;margin:0 auto 12px;display:block;
+    transition:.15s;text-decoration:underline}
+  .upg-back-btn:hover{color:var(--accent)}
+
+  #adminBtn{position:fixed;bottom:0;left:0;width:100px;height:100px;
+    background:transparent;border:none;opacity:0;cursor:pointer;z-index:9999;padding:0}
+  .admin-modal{position:fixed;inset:0;background:rgba(3,8,16,.92);display:none;align-items:center;
+    justify-content:center;z-index:10000;backdrop-filter:blur(6px);padding:20px}
+  .admin-modal.show{display:flex}
+  .admin-card{background:linear-gradient(180deg,#12203a,#0a1424);border:1px solid #2563eb;
+    border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+    box-shadow:0 0 60px rgba(56,189,248,.4);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+  .admin-title{font-size:13px;letter-spacing:3px;color:#2563eb;text-transform:uppercase;
+    margin-bottom:18px;font-weight:700;text-align:center}
+  .admin-input{width:100%;padding:14px 16px;font-size:16px;font-weight:700;background:#0a1424;
+    color:#38bdf8;border:1px solid #2563eb;border-radius:10px;font-family:inherit;
+    letter-spacing:.5px;text-align:center;box-sizing:border-box}
+  .admin-input:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+  .admin-input.err{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .admin-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .admin-actions button{flex:1;padding:12px 20px;font-size:14px;font-weight:800;
+    background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#0a1424;border:none;
+    border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s}
+  .admin-actions button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,.5)}
+  .admin-actions button.cancel{background:#0f1a2e;color:#7ba0c9;border:1px solid #1e3a5f}
+  .admin-actions button.cancel:hover{background:#162844;color:#fff;box-shadow:none}
+  .admin-err{color:#ef4444;font-size:13px;font-weight:700;margin-top:12px;text-align:center;min-height:18px}
+  .admin-section{margin-bottom:16px}
+  .admin-label{font-size:11px;color:#7ba0c9;font-weight:700;text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:6px;display:block}
+  .admin-select{width:100%;padding:11px 36px 11px 14px;font-size:14px;font-weight:700;
+    background:#0f1a2e;color:#fff;border:1px solid #1e3a5f;border-radius:10px;
+    font-family:inherit;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2338bdf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center}
+  .admin-select:focus{outline:none;border-color:#38bdf8}
+  .admin-btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+  .admin-btn{padding:10px 6px;font-size:13px;font-weight:800;background:#0f1a2e;color:#38bdf8;
+    border:1px solid #1e3a5f;border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s}
+  .admin-btn:hover{background:#162844;border-color:#38bdf8}
+  .admin-btn.danger{color:#ef4444;border-color:#7f1d1d}
+  .admin-btn.danger:hover{background:#2a1010;border-color:#ef4444}
+
+  @media (max-width:500px){
+    .mines-grid{gap:6px}.mine-tile{font-size:22px}
+    .mines-controls{gap:10px}.mines-input{width:100px}
+    .upg-gift-grid{grid-template-columns:repeat(3,1fr)}
+    .upg-selected-line{font-size:13px;padding:10px 14px}
+    .upg-selected-line img{width:28px;height:28px}
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="bg-usernames" aria-hidden="true"><div class="bg-major">@major</div></div>
+
+<header>
+  <div class="logo">
+    <img src="buba.png" alt="Buba" class="logo-img">
+    <span>Bubo<em>Gram</em></span>
+  </div>
+  <div class="header-right">
+    <div class="balance" id="balanceEl"></div>
+    <button class="mute-btn" id="muteBtn" title="Звук">🔊</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="roulette">🎰 Рулетка</button>
+  <button class="tab" data-tab="mines">💣 Мины</button>
+  <button class="tab" data-tab="bigwheel">🎡 Колесо</button>
+  <button class="tab" data-tab="upgrader">⬆️ Апгрейдер</button>
+</div>
+
+<div id="tab-roulette" class="tab-content">
+  <div class="roulette" id="roulette">
+    <div class="strip" id="strip"></div>
+    <div class="pointer"></div>
+  </div>
+  <button class="spin-btn" id="spinBtn"></button>
+  <div class="hint">Выбей подарок или звёзды из рулетки! Шанс пустого промаха — 75%</div>
+  <button class="bonus-btn" id="bonusBtn"></button>
+</div>
+
+<div id="tab-mines" class="tab-content" style="display:none">
+  <div class="mines-panel">
+    <h2>💣 Мины</h2>
+    <p class="mines-hint">Выбери ставку и количество мин. Кликай по клеткам — каждая безопасная
+      (💎) увеличивает множитель. Забери выигрыш в любой момент. Попадёшь на мину — потеряешь ставку.</p>
+    <div class="mines-controls">
+      <label>Ставка (★)
+        <input type="number" id="minesBet" class="mines-input" value="10" min="10" step="10">
+      </label>
+      <label>Мин на поле
+        <select id="minesCount" class="mines-select">
+          <option value="1">1 мина</option>
+          <option value="3" selected>3 мины</option>
+          <option value="5">5 мин</option>
+          <option value="10">10 мин</option>
+          <option value="15">15 мин</option>
+        </select>
+      </label>
+      <button id="minesStart" class="mines-start">▶ Играть</button>
+    </div>
+    <div class="mines-info" id="minesInfo"></div>
+    <div class="mines-grid" id="minesGrid"></div>
+    <button id="minesCashout" class="mines-cashout">Забрать</button>
+    <div class="mines-msg" id="minesMsg"></div>
+  </div>
+</div>
+
+<div id="tab-bigwheel" class="tab-content" style="display:none">
+  <div class="bigwheel-panel">
+    <h2>🎡 Большое колесо</h2>
+    <p class="bigwheel-hint">Выбери ставку и крути колесо. Множитель определяет, сколько ты
+      получишь: ×0 — теряешь всё, ×1 — возврат ставки, ×2 и выше — профит.</p>
+    <div class="bigwheel-controls">
+      <label>Ставка (★)
+        <input type="number" id="wheelBet" class="mines-input" value="10" min="10" step="10">
+      </label>
+      <button id="wheelSpinBtn" class="mines-start">🎡 Крутить</button>
+    </div>
+    <div class="bigwheel-wrap">
+      <svg id="bigWheel" class="big-wheel-svg" viewBox="0 0 300 300"></svg>
+      <div class="big-wheel-pointer"></div>
+    </div>
+    <div class="bigwheel-result" id="wheelResult"></div>
+    <div class="bigwheel-legend">
+      <span><i style="background:#7f1d1d"></i> ×0</span>
+      <span><i style="background:#ea580c"></i> ×0.5</span>
+      <span><i style="background:#38bdf8"></i> ×1</span>
+      <span><i style="background:#7dd3fc"></i> ×1.5</span>
+      <span><i style="background:#22c55e"></i> ×2</span>
+      <span><i style="background:#fbbf24"></i> ×3</span>
+    </div>
+  </div>
+</div>
+
+<div id="tab-upgrader" class="tab-content" style="display:none">
+  <div class="upgrader-panel">
+    <h2>⬆️ Апгрейдер</h2>
+    <p class="upgrader-hint">Выбери подарок из инвентаря, затем выбери, во что хочешь его превратить.
+      Крути колесо — при успехе подарок станет целевым, при провале сгорит. Комиссия списывается до вращения.</p>
+
+    <div class="upg-step" id="upgStep1">
+      <div class="upg-step-title">Шаг 1 · Выбери свой подарок</div>
+      <div class="upg-gift-grid" id="upgSourceGrid"></div>
+    </div>
+
+    <div class="upg-step" id="upgStep2" style="display:none">
+      <button class="upg-back-btn" id="upgBackBtn">← Назад к выбору</button>
+      <div class="upg-step-title">Шаг 2 · Во что апгрейдим?</div>
+      <div class="upg-selected-line" id="upgSelectedSource"></div>
+      <div class="upg-gift-grid" id="upgTargetGrid"></div>
+    </div>
+
+    <div class="upg-step" id="upgStep3" style="display:none">
+      <div class="upg-step-title">Шаг 3 · Крути колесо</div>
+      <div class="upg-selected-line" id="upgFinalLine"></div>
+      <div class="upg-info-line" id="upgInfoLine"></div>
+      <div class="upgrader-wrap">
+        <svg id="upgraderWheel" class="big-wheel-svg" viewBox="0 0 300 300"></svg>
+        <div class="big-wheel-pointer"></div>
+      </div>
+      <button id="upgraderSpinBtn" class="mines-start" style="display:block;margin:16px auto 0">Крутить</button>
+      <div class="bigwheel-result" id="upgraderResult"></div>
+      <div class="upg-after" id="upgAfterResult" style="display:none">
+        <button class="upg-action-btn" id="upgAgainBtn">Ещё раз</button>
+        <button class="upg-action-btn secondary" id="upgNewBtn">Выбрать другой</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <h2>Что можно выбить</h2>
+  <div class="grid" id="giftList"></div>
+</section>
+
+<section class="section">
+  <h2>Мои подарки</h2>
+  <div class="grid" id="invGrid"></div>
+  <button class="sell-all" id="sellAll" style="display:none"></button>
+</section>
+
+<footer>BuboGram · Это ненастоящее казино, всё понарошку 🎁</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="win-title">Выигрыш!</div>
+    <img id="modalImg" class="win-img" alt="">
+    <h3 id="modalName"></h3>
+    <div class="modal-rarity" id="modalRarity"></div>
+    <button id="modalClose">Забрать</button>
+  </div>
+</div>
+
+<div class="modal" id="upgradeModal">
+  <div class="modal-card upgrade-card">
+    <div class="win-title">Апгрейд подарка</div>
+    <div class="upg-hint">Крути колесо — при провале подарок сгорает. Комиссия не возвращается.</div>
+    <div class="upg-source" id="upgSource"></div>
+    <div id="upgTargetsView">
+      <div class="upg-arrow">↓</div>
+      <div class="upg-targets" id="upgTargets"></div>
+    </div>
+    <div id="upgWheelView" style="display:none">
+      <div class="wheel-wrap">
+        <svg class="wheel-svg" id="upgWheel" viewBox="0 0 220 220"></svg>
+        <div class="wheel-pointer"></div>
+      </div>
+      <div class="wheel-info" id="upgWheelInfo"></div>
+    </div>
+    <div class="upg-result" id="upgResult"></div>
+    <div class="upg-actions" id="upgActions"></div>
+  </div>
+</div>
+
+<button id="adminBtn" aria-label=""></button>
+
+<div class="admin-modal" id="adminAuth">
+  <div class="admin-card">
+    <div class="admin-title">🔒 Admin Access</div>
+    <input type="password" id="adminPass" class="admin-input" placeholder="Введите пароль" autocomplete="off">
+    <div class="admin-err" id="adminErr"></div>
+    <div class="admin-actions">
+      <button class="cancel" id="adminAuthCancel">Отмена</button>
+      <button id="adminAuthOk">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-modal" id="adminPanel">
+  <div class="admin-card">
+    <div class="admin-title">⚡ Admin Panel</div>
+
+    <div class="admin-section">
+      <label class="admin-label">Следующий спин</label>
+      <select id="admForceSpin" class="admin-select">
+        <option value="">Авто (случайно)</option>
+      </select>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Апгрейд подарка (в инвентаре)</label>
+      <select id="admForceUpgrade" class="admin-select">
+        <option value="">Авто (случайно)</option>
+        <option value="win">✓ Всегда успех</option>
+        <option value="lose">✗ Всегда провал</option>
+      </select>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Мины</label>
+      <select id="admForceMines" class="admin-select">
+        <option value="">Авто (обычные мины)</option>
+        <option value="safe">💎 Безопасное поле</option>
+      </select>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Большое колесо</label>
+      <select id="admForceWheel" class="admin-select">
+        <option value="">Авто (случайно)</option>
+        <option value="0">×0 — потерять всё</option>
+        <option value="0.5">×0.5</option>
+        <option value="1">×1 — возврат</option>
+        <option value="1.5">×1.5</option>
+        <option value="2">×2</option>
+        <option value="3">×3 — джекпот</option>
+      </select>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Апгрейдер (вкладка)</label>
+      <select id="admForceUpgrader" class="admin-select">
+        <option value="">Авто (по шансу)</option>
+        <option value="win">✓ Всегда успех</option>
+        <option value="lose">✗ Всегда провал</option>
+      </select>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Добавить звёзды</label>
+      <div class="admin-btn-row">
+        <button class="admin-btn" data-add="100">+100</button>
+        <button class="admin-btn" data-add="500">+500</button>
+        <button class="admin-btn" data-add="1000">+1 000</button>
+        <button class="admin-btn" data-add="5000">+5 000</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Установить баланс</label>
+      <div class="admin-btn-row" style="grid-template-columns:1fr auto">
+        <input type="number" id="admSetBalance" class="admin-input" placeholder="0" min="0" style="text-align:left">
+        <button class="admin-btn" id="admSetBalanceBtn" style="padding:10px 18px">ОК</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <label class="admin-label">Опасная зона</label>
+      <div class="admin-btn-row">
+        <button class="admin-btn danger" id="admReset">Сброс прогресса</button>
+      </div>
+    </div>
+
+    <div class="admin-actions">
+      <button id="admClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== SNOW ===== */
+function initSnow(){
+  const snow = document.getElementById('snow');
+  if(!snow) return;
+  const count = window.innerWidth < 700 ? 18 : 35;
+  for(let i = 0; i < count; i++){
+    const f = document.createElement('span');
+    f.style.left = (Math.random() * 100).toFixed(1) + '%';
+    const sz = 4 + Math.random() * 6;
+    f.style.width = sz.toFixed(1) + 'px';
+    f.style.height = sz.toFixed(1) + 'px';
+    f.style.animationDuration = (12 + Math.random() * 18).toFixed(1) + 's';
+    f.style.animationDelay = (-Math.random() * 25).toFixed(1) + 's';
+    f.style.opacity = (0.3 + Math.random() * 0.5).toFixed(2);
+    snow.appendChild(f);
+  }
+}
+
+/* ===== AUDIO ===== */
+const SFX = (() => {
+  let ctx = null;
+  let muted = localStorage.getItem('bubogram_muted') === '1';
+  function getCtx(){
+    if(!ctx){ try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ ctx = null; } }
+    if(ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq,dur,type='sine',vol=0.15,when=0){
+    if(muted) return; const c=getCtx(); if(!c) return;
+    const t0=c.currentTime+when; const o=c.createOscillator(); const g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(vol,t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+  }
+  function sweep(f1,f2,dur,type='sine',vol=0.15){
+    if(muted) return; const c=getCtx(); if(!c) return;
+    const t0=c.currentTime; const o=c.createOscillator(); const g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(f1,t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t0+dur);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(vol,t0+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+  }
+  function noise(dur,vol=0.25,fs=1500,fe=150){
+    if(muted) return; const c=getCtx(); if(!c) return;
+    const t0=c.currentTime; const len=Math.floor(c.sampleRate*dur);
+    const buf=c.createBuffer(1,len,c.sampleRate); const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    const s=c.createBufferSource(); s.buffer=buf;
+    const f=c.createBiquadFilter(); f.type='lowpass';
+    f.frequency.setValueAtTime(fs,t0); f.frequency.exponentialRampToValueAtTime(Math.max(20,fe),t0+dur);
+    const g=c.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0); s.stop(t0+dur);
+  }
+  return {
+    isMuted(){ return muted; },
+    setMuted(m){ muted=m; try{ localStorage.setItem('bubogram_muted', m?'1':'0'); }catch(e){} },
+    click(){ tone(700,0.05,'square',0.06); },
+    spinStart(){ sweep(180,900,0.35,'sawtooth',0.09); },
+    tick(){ tone(1400,0.018,'square',0.045); },
+    tickEnd(){ tone(900,0.03,'square',0.07); },
+    win(kind){
+      if(kind==='epic'){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.5,'sine',0.14,i*0.07)); tone(1568,0.6,'triangle',0.10,0.35); }
+      else if(kind==='rare'){ [523,659,784,1047].forEach((f,i)=>tone(f,0.4,'sine',0.14,i*0.08)); }
+      else { [523,784].forEach((f,i)=>tone(f,0.28,'sine',0.14,i*0.09)); }
+    },
+    lose(){ sweep(420,120,0.45,'triangle',0.11); },
+    upgradeWin(){ [440,554,659,880,1108].forEach((f,i)=>tone(f,0.35,'sine',0.14,i*0.07)); },
+    upgradeLose(){ sweep(360,90,0.55,'triangle',0.13); },
+    bonus(){ [659,784,1047,1319].forEach((f,i)=>tone(f,0.22,'sine',0.13,i*0.05)); },
+    mineSafe(){ tone(880,0.14,'sine',0.11); tone(1319,0.18,'sine',0.09,0.05); },
+    mineBoom(){ noise(0.55,0.35,1800,120); sweep(220,40,0.65,'sawtooth',0.22); },
+    mineCashout(){ [1047,1319,1568,2093].forEach((f,i)=>tone(f,0.18,'sine',0.12,i*0.055)); },
+    mineStart(){ sweep(200,700,0.25,'sawtooth',0.08); },
+  };
+})();
+
+/* ===== CONSTANTS ===== */
+const STAR_IMG = 'star.png';
+const DIAMOND_IMG = 'алмащ.png';
+
+const GIFTS = [
+  { id:'cake',    name:'Тортик',   img:'cake.png',     price:50,  chance:5, type:'gift' },
+  { id:'heart',   name:'Сердечко', img:'heart.png',    price:15,  chance:2, type:'gift' },
+  { id:'bear',    name:'Мишка',    img:'bear.png',     price:15,  chance:2, type:'gift' },
+  { id:'cup',     name:'Кубок',    img:'cup.png',      price:100, chance:1, type:'gift' },
+  { id:'rocket',  name:'Ракета',   img:'rocket.png',   price:50,  chance:3, type:'gift' },
+  { id:'bouquet', name:'Букет',    img:'bouquet.png',  price:50,  chance:4, type:'gift' },
+  { id:'diamond', name:'Алмаз',    img:DIAMOND_IMG,    price:100, chance:1, type:'gift' },
+  { id:'rose',    name:'Роза',     img:'роза.png',     price:25,  chance:2, type:'gift' },
+  { id:'star',    name:'Звезда',   img:STAR_IMG, type:'currency', amount:20, chance:5 },
+  { id:'nothing', name:'Пусто',    type:'nothing', chance:75 },
+];
+
+const COST = 10;
+const START_BALANCE = 100;
+const ITEM_W = 120, GAP = 12, STEP = ITEM_W + GAP;
+const ITEM_COUNT = 60, TARGET_INDEX = 45;
+
+const WHEEL_SECTORS = [0, 0.5, 1, 1.5, 0, 2, 0.5, 1, 0, 3, 0.5, 1, 0, 1.5, 2, 1];
+const WHEEL_COLORS = {'0':'#7f1d1d','0.5':'#ea580c','1':'#38bdf8','1.5':'#7dd3fc','2':'#22c55e','3':'#fbbf24'};
+
+let state = { balance: START_BALANCE, inventory: {} };
+let admin = { forceSpin: null, forceUpgrade: null, forceMines: null, forceWheel: null, forceUpgrader: null };
+let spinning = false, upgradeSourceId = null, bigWheelSpinning = false;
+let mines = { active:false, bet:0, mineCount:3, mineSet:new Set(), revealedSet:new Set(), finished:false };
+
+/* ===== ADMIN PASSWORD ===== */
+const _AP = [66,117,98,48,65,100,109,49,110,33,64,35,50,48,50,54,83,51,99,117,114,51,80,64,115,115,119,48,114,100,88,57,122,56,89,55,119,54,86,53,117,52,84,51,115,50,82,49,113,48,80];
+function checkAdminPassword(input){
+  const expected = String.fromCharCode(..._AP);
+  return input === expected;
+}
+
+/* ===== HELPERS ===== */
+function starIcon(){ return `<img class="star-ic" src="${STAR_IMG}" alt="★">`; }
+function pickGift(){
+  const total = GIFTS.reduce((s,g)=>s+g.chance,0);
+  let r = Math.random()*total;
+  for(const g of GIFTS){ r -= g.chance; if(r <= 0) return g; }
+  return GIFTS[0];
+}
+function pickGiftForced(){
+  if(admin.forceSpin){
+    const g = GIFTS.find(x => x.id === admin.forceSpin);
+    if(g) return g;
+  }
+  return pickGift();
+}
+function cardHTML(g){
+  if(g.type === 'nothing') return `<div class="card nothing"><div class="nothing-mark">✕</div><div class="card-name">Пусто</div></div>`;
+  if(g.type === 'currency') return `<div class="card currency"><img class="item-img" src="${g.img}" alt="${g.name}"><div class="card-amount">+${g.amount} ${starIcon()}</div></div>`;
+  return `<div class="card common"><img class="item-img" src="${g.img}" alt="${g.name}"><div class="card-name">${g.name}</div></div>`;
+}
+function getWinSoundKind(g){
+  if(g.type === 'nothing') return 'lose';
+  if(g.type === 'currency') return 'rare';
+  if(g.id === 'cup' || g.id === 'diamond') return 'epic';
+  if(g.price >= 50) return 'rare';
+  return 'common';
+}
+function getUpgradeChance(source, target){ return Math.min(95, Math.floor(source.price / target.price * 100)); }
+function getUpgradeFee(target){ return Math.ceil(target.price * 0.15); }
+
+function save(){
+  try{ localStorage.setItem('bubogram', JSON.stringify({ state, admin })); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('bubogram');
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(typeof s.balance === 'number' && s.inventory) state = s;
+    else if(s.state && typeof s.state.balance === 'number' && s.state.inventory){
+      state = s.state;
+      if(s.admin) admin = { ...admin, ...s.admin };
+    }
+  }catch(e){}
+}
+
+const balanceEl=document.getElementById('balanceEl');
+const muteBtn=document.getElementById('muteBtn');
+const spinBtn=document.getElementById('spinBtn');
+const bonusBtn=document.getElementById('bonusBtn');
+const strip=document.getElementById('strip');
+const roulette=document.getElementById('roulette');
+const giftList=document.getElementById('giftList');
+const invGrid=document.getElementById('invGrid');
+const sellAllBtn=document.getElementById('sellAll');
+const modal=document.getElementById('modal');
+const modalImg=document.getElementById('modalImg');
+const modalName=document.getElementById('modalName');
+const modalRarity=document.getElementById('modalRarity');
+const upgradeModal=document.getElementById('upgradeModal');
+const upgSource=document.getElementById('upgSource');
+const upgTargets=document.getElementById('upgTargets');
+const upgTargetsView=document.getElementById('upgTargetsView');
+const upgWheelView=document.getElementById('upgWheelView');
+const upgWheel=document.getElementById('upgWheel');
+const upgWheelInfo=document.getElementById('upgWheelInfo');
+const upgResult=document.getElementById('upgResult');
+const upgActions=document.getElementById('upgActions');
+const minesBet=document.getElementById('minesBet');
+const minesCount=document.getElementById('minesCount');
+const minesStart=document.getElementById('minesStart');
+const minesGrid=document.getElementById('minesGrid');
+const minesCashout=document.getElementById('minesCashout');
+const minesInfo=document.getElementById('minesInfo');
+const minesMsg=document.getElementById('minesMsg');
+const wheelBet=document.getElementById('wheelBet');
+const wheelSpinBtn=document.getElementById('wheelSpinBtn');
+const bigWheel=document.getElementById('bigWheel');
+const wheelResult=document.getElementById('wheelResult');
+
+/* upgrader tab elements */
+const upgStep1 = document.getElementById('upgStep1');
+const upgStep2 = document.getElementById('upgStep2');
+const upgStep3 = document.getElementById('upgStep3');
+const upgSourceGrid = document.getElementById('upgSourceGrid');
+const upgTargetGrid = document.getElementById('upgTargetGrid');
+const upgSelectedSource = document.getElementById('upgSelectedSource');
+const upgFinalLine = document.getElementById('upgFinalLine');
+const upgInfoLine = document.getElementById('upgInfoLine');
+const upgraderWheel = document.getElementById('upgraderWheel');
+const upgraderSpinBtn = document.getElementById('upgraderSpinBtn');
+const upgraderResult = document.getElementById('upgraderResult');
+const upgAfterResult = document.getElementById('upgAfterResult');
+const upgAgainBtn = document.getElementById('upgAgainBtn');
+const upgNewBtn = document.getElementById('upgNewBtn');
+const upgBackBtn = document.getElementById('upgBackBtn');
+
+/* ===== MUTE ===== */
+function updateMuteBtn(){
+  muteBtn.textContent = SFX.isMuted() ? '🔇' : '🔊';
+  muteBtn.classList.toggle('off', SFX.isMuted());
+}
+muteBtn.addEventListener('click', () => {
+  SFX.setMuted(!SFX.isMuted()); updateMuteBtn(); if(!SFX.isMuted()) SFX.click();
+});
+
+/* ===== RENDER ===== */
+function renderBalance(){ balanceEl.innerHTML = `<img src="${STAR_IMG}" alt="★"> ${state.balance}`; }
+function updateControls(){
+  spinBtn.disabled = spinning || state.balance < COST;
+  if(spinning) spinBtn.innerHTML = 'КРУТИМ...';
+  else spinBtn.innerHTML = `КРУТИТЬ · ${COST} <img src="${STAR_IMG}" alt="★">`;
+  bonusBtn.style.display = (state.balance < COST) ? 'inline-flex' : 'none';
+  bonusBtn.innerHTML = `🎁 Получить бонус +50 <img src="${STAR_IMG}" alt="★">`;
+}
+function renderGiftList(){
+  giftList.innerHTML = GIFTS.map(g => {
+    if(g.type === 'nothing') return `<div class="tile nothing"><div class="nothing-mark large">✕</div><div class="t-name">Пусто</div><div class="t-chance">шанс ${g.chance}%</div></div>`;
+    if(g.type === 'currency') return `<div class="tile currency"><img class="item-img" src="${g.img}" alt="${g.name}"><div class="t-name">${g.name}</div><div class="t-price">+${g.amount} <img src="${STAR_IMG}" alt="★"></div><div class="t-chance">шанс ${g.chance}%</div></div>`;
+    return `<div class="tile common"><img class="item-img" src="${g.img}" alt="${g.name}"><div class="t-name">${g.name}</div><div class="t-price">${g.price} <img src="${STAR_IMG}" alt="★"></div><div class="t-chance">шанс ${g.chance}%</div></div>`;
+  }).join('');
+}
+function renderInventory(){
+  const entries = Object.entries(state.inventory).filter(([,c]) => c > 0);
+  if(entries.length === 0){
+    invGrid.innerHTML = '<div class="empty">Пока пусто — крути рулетку или играй в мины! 🎰</div>';
+    sellAllBtn.style.display = 'none';
+    return;
+  }
+  invGrid.innerHTML = entries.map(([id,count]) => {
+    const g = GIFTS.find(x => x.id === id);
+    if(!g || g.type !== 'gift') return '';
+    const hasTargets = GIFTS.some(x => x.type === 'gift' && x.price > g.price);
+    return `<div class="tile common">
+      <span class="count-badge">×${count}</span>
+      <img class="item-img" src="${g.img}" alt="${g.name}">
+      <div class="t-name">${g.name}</div>
+      <div class="t-price">${g.price} <img src="${STAR_IMG}" alt="★"></div>
+      <div class="tile-actions">
+        <button class="sell-btn" data-sell="${g.id}">Продать</button>
+        ${hasTargets ? `<button class="upg-btn" data-upgrade="${g.id}">Апгрейд</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  sellAllBtn.style.display = 'flex';
+  sellAllBtn.innerHTML = `Продать всё <img src="${STAR_IMG}" alt="★">`;
+}
+function renderAll(){ renderBalance(); renderInventory(); updateControls(); }
+
+/* ===== TICKS ===== */
+function scheduleTicks(durationMs, onFinish){
+  const start = performance.now();
+  let lastTick = 0;
+  function loop(){
+    const elapsed = performance.now() - start;
+    if(elapsed >= durationMs){ onFinish && onFinish(); return; }
+    const p = elapsed / durationMs;
+    const interval = 70 + Math.pow(p, 2.2) * 410;
+    if(elapsed - lastTick >= interval){ SFX.tick(); lastTick = elapsed; }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ===== SPIN (рулетка) ===== */
+function spin(){
+  if(spinning) return;
+  if(state.balance < COST) return;
+  spinning = true;
+  state.balance -= COST;
+  renderBalance(); updateControls();
+  SFX.spinStart();
+  const target = pickGiftForced();
+  const items = [];
+  for(let i = 0; i < ITEM_COUNT; i++) items.push(i === TARGET_INDEX ? target : pickGift());
+  strip.innerHTML = items.map(cardHTML).join('');
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateX(0)';
+  void strip.offsetWidth;
+  const viewportW = roulette.clientWidth;
+  const targetCenter = TARGET_INDEX * STEP + ITEM_W / 2;
+  const jitter = (Math.random() - 0.5) * 50;
+  const targetX = viewportW / 2 - targetCenter + jitter;
+  strip.style.transition = 'transform 5s cubic-bezier(0.12, 0.9, 0.15, 1)';
+  strip.style.transform = `translateX(${targetX}px)`;
+  scheduleTicks(5000, () => {
+    SFX.tickEnd();
+    setTimeout(() => {
+      spinning = false;
+      if(target.type === 'currency') state.balance += target.amount;
+      else if(target.type === 'gift') state.inventory[target.id] = (state.inventory[target.id] || 0) + 1;
+      save(); renderAll(); showWin(target);
+      if(target.type === 'nothing') SFX.lose();
+      else SFX.win(getWinSoundKind(target));
+      refreshUpgraderTab();
+    }, 200);
+  });
+}
+function showWin(g){
+  if(g.type === 'nothing'){
+    modalImg.style.display = 'none';
+    modalName.innerHTML = 'Пусто 😔';
+    modalRarity.textContent = 'Ничего не выпало';
+    modalRarity.style.color = 'var(--text-d)';
+  } else if(g.type === 'currency'){
+    modalImg.style.display = '';
+    modalImg.src = g.img; modalImg.alt = g.name;
+    modalName.innerHTML = `+${g.amount} <img src="${STAR_IMG}" alt="★">`;
+    modalRarity.textContent = 'Звёзды начислены на баланс';
+    modalRarity.style.color = 'var(--accent)';
+  } else {
+    modalImg.style.display = '';
+    modalImg.src = g.img; modalImg.alt = g.name;
+    modalName.textContent = g.name;
+    modalRarity.textContent = 'Обычный';
+    modalRarity.style.color = '#4ade80';
+  }
+  modal.classList.add('show');
+}
+function closeModal(){ modal.classList.remove('show'); }
+
+/* ===== SELLING ===== */
+function sellOne(id){
+  if(!state.inventory[id]) return;
+  const g = GIFTS.find(x => x.id === id);
+  if(!g || g.type !== 'gift') return;
+  state.inventory[id]--;
+  if(state.inventory[id] <= 0) delete state.inventory[id];
+  state.balance += g.price;
+  SFX.mineCashout(); save(); renderAll();
+  refreshUpgraderTab();
+}
+function sellAll(){
+  let gained = 0;
+  for(const [id,count] of Object.entries(state.inventory)){
+    const g = GIFTS.find(x => x.id === id);
+    if(g && g.type === 'gift') gained += g.price * count;
+  }
+  if(gained === 0) return;
+  state.inventory = {};
+  state.balance += gained;
+  SFX.mineCashout(); save(); renderAll();
+  refreshUpgraderTab();
+}
+
+/* ===== UPGRADE MODAL (в инвентаре) ===== */
+function showView(v){
+  upgTargetsView.style.display = v === 'targets' ? '' : 'none';
+  upgWheelView.style.display   = v === 'wheel'   ? '' : 'none';
+}
+function renderSourceCard(){
+  const source = GIFTS.find(g => g.id === upgradeSourceId);
+  if(!source) return;
+  const count = state.inventory[source.id] || 0;
+  upgSource.innerHTML = `<div class="src-card ${count === 0 ? 'consumed' : ''}">
+    <img src="${source.img}" alt="${source.name}">
+    <div class="src-info">
+      <div class="src-name">${source.name}${count > 1 ? ' ×' + count : ''}</div>
+      <div class="src-price">${source.price} <img src="${STAR_IMG}" alt="★"></div>
+    </div>
+  </div>`;
+}
+function renderTargetButton(source, target){
+  const chance = getUpgradeChance(source, target);
+  const fee = getUpgradeFee(target);
+  const canAfford = state.balance >= fee;
+  return `<button class="upg-target ${canAfford ? '' : 'disabled'}" data-target="${target.id}" ${canAfford ? '' : 'disabled'}>
+    <img class="u-img" src="${target.img}" alt="${target.name}">
+    <div class="u-name">${target.name}</div>
+    <div class="u-price">${target.price} <img src="${STAR_IMG}" alt="★"></div>
+    <div class="u-chance">шанс ${chance}%</div>
+    <div class="u-fee">комиссия ${fee} <img src="${STAR_IMG}" alt="★"></div>
+  </button>`;
+}
+function openUpgrade(sourceId){
+  const source = GIFTS.find(g => g.id === sourceId);
+  if(!source || source.type !== 'gift') return;
+  if(!state.inventory[sourceId]) return;
+  upgradeSourceId = sourceId;
+  upgResult.textContent = ''; upgResult.className = 'upg-result'; upgActions.innerHTML = '';
+  renderSourceCard();
+  const targets = GIFTS.filter(g => g.type === 'gift' && g.price > source.price).sort((a,b) => a.price - b.price);
+  if(targets.length === 0) upgTargets.innerHTML = '<div class="empty">Апгрейдить некуда — это максимальный подарок.</div>';
+  else upgTargets.innerHTML = targets.map(t => renderTargetButton(source, t)).join('');
+  showView('targets');
+  upgradeModal.classList.add('show');
+}
+function closeUpgrade(){ upgradeModal.classList.remove('show'); upgradeSourceId = null; }
+
+function renderWheel(chance){
+  const cx = 110, cy = 110, r = 88;
+  const α = chance * 3.6;
+  const αRad = α * Math.PI / 180;
+  const ex = cx + r * Math.sin(αRad);
+  const ey = cy - r * Math.cos(αRad);
+  const largeArc = α > 180 ? 1 : 0;
+  const winPath = α > 0 ? `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${largeArc} 1 ${ex} ${ey} Z` : '';
+  upgWheel.innerHTML = `
+    <defs>
+      <linearGradient id="winGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#0ea5e9"/>
+      </linearGradient>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f1a2e" stroke="#2563eb" stroke-width="2"/>
+    ${winPath ? `<path d="${winPath}" fill="url(#winGrad)"/>` : ''}
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="28" fill="#0a1424" stroke="#2563eb" stroke-width="2"/>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="#38bdf8">${chance}%</text>
+  `;
+}
+function computeRotation(chance, win){
+  const α = chance * 3.6;
+  const N = 6;
+  let X;
+  if(win){
+    const m = Math.min(8, α * 0.15);
+    X = (360 - α + m) + Math.random() * Math.max(1, α - 2 * m);
+  } else {
+    const loseW = 360 - α;
+    const m = Math.min(8, loseW * 0.15);
+    X = m + Math.random() * Math.max(1, loseW - 2 * m);
+  }
+  return 360 * N + X;
+}
+function updateWheelInfo(source, target, chance, fee){
+  upgWheelInfo.innerHTML = `
+    <div class="wheel-info-line">
+      <img src="${source.img}" alt="${source.name}">
+      <span class="wi-arrow">→</span>
+      <img src="${target.img}" alt="${target.name}">
+      <span class="wi-name">${target.name}</span>
+    </div>
+    <div class="wheel-info-sub">Шанс ${chance}% · Комиссия ${fee} <img src="${STAR_IMG}" alt="★"></div>
+  `;
+}
+function performUpgrade(source, target){
+  const chance = getUpgradeChance(source, target);
+  const fee = getUpgradeFee(target);
+  if(state.balance < fee){
+    upgResult.textContent = 'Не хватает звёзд для комиссии';
+    upgResult.className = 'upg-result fail';
+    SFX.lose(); return;
+  }
+  state.balance -= fee;
+  state.inventory[source.id]--;
+  if(state.inventory[source.id] <= 0) delete state.inventory[source.id];
+
+  let win;
+  if(admin.forceUpgrade === 'win') win = true;
+  else if(admin.forceUpgrade === 'lose') win = false;
+  else win = Math.random() * 100 < chance;
+
+  renderWheel(chance);
+  updateWheelInfo(source, target, chance, fee);
+  showView('wheel');
+  upgResult.textContent = ''; upgResult.className = 'upg-result'; upgActions.innerHTML = '';
+  renderSourceCard();
+  SFX.spinStart();
+  upgWheel.style.transition = 'none';
+  upgWheel.style.transform = 'rotate(0deg)';
+  void upgWheel.offsetWidth;
+  const rotation = computeRotation(chance, win);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    upgWheel.style.transition = 'transform 4s cubic-bezier(0.15, 0.9, 0.15, 1)';
+    upgWheel.style.transform = `rotate(${rotation}deg)`;
+  }));
+  scheduleTicks(4000, () => {
+    SFX.tickEnd();
+    setTimeout(() => {
+      if(win){
+        state.inventory[target.id] = (state.inventory[target.id] || 0) + 1;
+        upgResult.innerHTML = `✓ Успех! ${source.name} → ${target.name}`;
+        upgResult.className = 'upg-result success';
+        SFX.upgradeWin();
+      } else {
+        upgResult.innerHTML = `✗ Провал! ${source.name} потерян`;
+        upgResult.className = 'upg-result fail';
+        SFX.upgradeLose();
+      }
+      save(); renderAll(); renderSourceCard();
+      refreshUpgraderTab();
+      const actions = [];
+      if(state.inventory[source.id]) actions.push(`<button class="upg-action-btn" data-action="again">Ещё раз</button>`);
+      actions.push(`<button class="upg-action-btn secondary" data-action="close">Закрыть</button>`);
+      upgActions.innerHTML = actions.join('');
+    }, 200);
+  });
+}
+
+/* ===== MINES ===== */
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function getMinesMultiplier(minesCount, revealed){
+  if(revealed <= 0) return 1;
+  const total = 25, safe = total - minesCount;
+  if(revealed > safe) revealed = safe;
+  let p = 1;
+  for(let i = 0; i < revealed; i++) p *= (safe - i) / (total - i);
+  return 0.97 / p;
+}
+function renderMinesGrid(){
+  minesGrid.innerHTML = '';
+  for(let i = 0; i < 25; i++){
+    const btn = document.createElement('button');
+    btn.className = 'mine-tile'; btn.dataset.idx = i;
+    const isRevealed = mines.revealedSet.has(i);
+    const isMine = mines.mineSet.has(i);
+    if(isRevealed){
+      if(isMine){ btn.classList.add('mine'); btn.textContent = '💣'; }
+      else {
+        btn.classList.add('revealed');
+        btn.innerHTML = `<img src="${DIAMOND_IMG}" class="mine-diamond" alt="💎">`;
+      }
+      btn.disabled = true;
+    } else if(mines.finished && isMine){
+      btn.classList.add('mine'); btn.textContent = '💣'; btn.disabled = true;
+    } else {
+      btn.textContent = '';
+      if(mines.finished || !mines.active) btn.disabled = true;
+    }
+    minesGrid.appendChild(btn);
+  }
+}
+function updateMinesControls(){
+  if(mines.active){
+    minesBet.disabled = true; minesCount.disabled = true; minesStart.disabled = true;
+    minesCashout.style.display = 'block';
+    const mult = getMinesMultiplier(mines.mineCount, mines.revealedSet.size);
+    const win = Math.floor(mines.bet * mult);
+    minesCashout.textContent = `Забрать ${win} ★ (×${mult.toFixed(2)})`;
+    minesCashout.disabled = mines.revealedSet.size === 0;
+    const safeTotal = 25 - mines.mineCount;
+    minesInfo.innerHTML = `Ставка: <span class="mi-num">${mines.bet} ★</span> · Раскрыто: <span class="mi-num">${mines.revealedSet.size}/${safeTotal}</span> · Мин: <span class="mi-num">${mines.mineCount}</span>`;
+  } else {
+    minesBet.disabled = false; minesCount.disabled = false; minesStart.disabled = false;
+    minesCashout.style.display = 'none'; minesCashout.disabled = true;
+    minesInfo.innerHTML = '';
+  }
+}
+function showMinesMsg(text, type){
+  minesMsg.textContent = text;
+  minesMsg.className = 'mines-msg' + (type ? ' ' + type : '');
+}
+function startMines(){
+  if(mines.active) return;
+  const bet = parseInt(minesBet.value, 10);
+  const mc = parseInt(minesCount.value, 10);
+  if(isNaN(bet) || bet < 10){ showMinesMsg('Минимальная ставка — 10 ★', 'lose'); return; }
+  if(bet > state.balance){ showMinesMsg('Недостаточно звёзд', 'lose'); return; }
+  if(isNaN(mc) || mc < 1 || mc > 24){ showMinesMsg('Некорректное число мин', 'lose'); return; }
+  state.balance -= bet;
+  renderBalance(); updateControls();
+  mines.active = true; mines.finished = false;
+  mines.bet = bet; mines.mineCount = mc;
+  mines.revealedSet = new Set();
+  const positions = Array.from({ length: 25 }, (_, i) => i);
+  shuffle(positions);
+  mines.mineSet = new Set(positions.slice(0, mc));
+  SFX.mineStart();
+  showMinesMsg('');
+  renderMinesGrid(); updateMinesControls(); save();
+}
+function clickMineTile(idx){
+  if(!mines.active || mines.finished) return;
+  if(mines.revealedSet.has(idx)) return;
+  const isMine = mines.mineSet.has(idx) && admin.forceMines !== 'safe';
+  if(isMine){
+    mines.revealedSet.add(idx);
+    mines.finished = true; mines.active = false;
+    SFX.mineBoom();
+    renderMinesGrid(); updateMinesControls();
+    showMinesMsg('💥 Попал на мину! Ставка сгорела.', 'lose');
+    save(); renderBalance(); return;
+  }
+  mines.revealedSet.add(idx);
+  SFX.mineSafe();
+  const safeTotal = 25 - mines.mineCount;
+  if(mines.revealedSet.size >= safeTotal){ cashoutMines(true); return; }
+  renderMinesGrid(); updateMinesControls(); save();
+}
+function cashoutMines(auto){
+  if(!mines.active || mines.finished) return;
+  const mult = getMinesMultiplier(mines.mineCount, mines.revealedSet.size);
+  const win = Math.floor(mines.bet * mult);
+  mines.finished = true; mines.active = false;
+  state.balance += win;
+  save(); renderBalance(); updateControls();
+  SFX.mineCashout();
+  renderMinesGrid(); updateMinesControls();
+  const profit = win - mines.bet;
+  const text = auto
+    ? `🎉 Поле очищено! Забрал ${win} ★ (×${mult.toFixed(2)}, +${profit} ★)`
+    : `✓ Забрал ${win} ★ (×${mult.toFixed(2)}, +${profit} ★)`;
+  showMinesMsg(text, 'win');
+}
+
+/* ===== BIG WHEEL ===== */
+function renderBigWheel(){
+  const cx = 150, cy = 150, r = 130;
+  const n = 16;
+  const sectorDeg = 360 / n;
+  let svg = '';
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#0a1424"/>`;
+  for(let i = 0; i < n; i++){
+    const mult = WHEEL_SECTORS[i];
+    const startA = i * sectorDeg;
+    const endA = (i + 1) * sectorDeg;
+    const startR = startA * Math.PI / 180;
+    const endR = endA * Math.PI / 180;
+    const x1 = cx + r * Math.sin(startR);
+    const y1 = cy - r * Math.cos(startR);
+    const x2 = cx + r * Math.sin(endR);
+    const y2 = cy - r * Math.cos(endR);
+    const path = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    const fill = WHEEL_COLORS[String(mult)] || '#1e3a5f';
+    svg += `<path d="${path}" fill="${fill}" stroke="#0a1424" stroke-width="2"/>`;
+    const centerA = startA + sectorDeg / 2;
+    const centerR = centerA * Math.PI / 180;
+    const textR = r * 0.68;
+    const tx = cx + textR * Math.sin(centerR);
+    const ty = cy - textR * Math.cos(centerR);
+    let textRot = centerA;
+    if(textRot > 90 && textRot < 270) textRot += 180;
+    svg += `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="middle" dominant-baseline="middle"
+      font-size="17" font-weight="900" fill="#fff"
+      transform="rotate(${textRot.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})"
+      style="paint-order:stroke;stroke:#0a1424;stroke-width:3px;">×${mult}</text>`;
+  }
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2563eb" stroke-width="4"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="26" fill="#0a1424" stroke="#2563eb" stroke-width="3"/>`;
+  svg += `<text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="22" font-weight="900" fill="#38bdf8">★</text>`;
+  bigWheel.innerHTML = svg;
+}
+
+function spinBigWheel(){
+  if(bigWheelSpinning) return;
+  const bet = parseInt(wheelBet.value, 10);
+  if(isNaN(bet) || bet < 10){
+    wheelResult.textContent = 'Минимальная ставка — 10 ★';
+    wheelResult.className = 'bigwheel-result lose';
+    return;
+  }
+  if(bet > state.balance){
+    wheelResult.textContent = 'Недостаточно звёзд';
+    wheelResult.className = 'bigwheel-result lose';
+    return;
+  }
+
+  state.balance -= bet;
+  renderBalance(); updateControls();
+  bigWheelSpinning = true;
+  wheelResult.textContent = '';
+  wheelResult.className = 'bigwheel-result';
+  SFX.spinStart();
+
+  let sectorIdx;
+  if(admin.forceWheel !== null && admin.forceWheel !== ''){
+    const targetMult = parseFloat(admin.forceWheel);
+    sectorIdx = WHEEL_SECTORS.findIndex(m => m === targetMult);
+    if(sectorIdx === -1) sectorIdx = Math.floor(Math.random() * 16);
+  } else {
+    sectorIdx = Math.floor(Math.random() * 16);
+  }
+  const mult = WHEEL_SECTORS[sectorIdx];
+
+  const sectorCenterFromTop = (sectorIdx + 0.5) * 22.5;
+  const jitter = (Math.random() - 0.5) * 16;
+  const N = 6;
+  const rotation = 360 * N + 360 - sectorCenterFromTop + jitter;
+
+  bigWheel.style.transition = 'none';
+  bigWheel.style.transform = 'rotate(0deg)';
+  void bigWheel.offsetWidth;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bigWheel.style.transition = 'transform 5.5s cubic-bezier(0.15, 0.9, 0.15, 1)';
+    bigWheel.style.transform = `rotate(${rotation}deg)`;
+  }));
+
+  scheduleTicks(5500, () => {
+    SFX.tickEnd();
+    setTimeout(() => {
+      bigWheelSpinning = false;
+      const win = Math.floor(bet * mult);
+      if(win > 0) state.balance += win;
+      save(); renderBalance(); updateControls();
+
+      const profit = win - bet;
+      if(mult === 0){
+        SFX.mineBoom();
+        wheelResult.innerHTML = `💥 ×0 — ставка сгорела (−${bet} ★)`;
+        wheelResult.className = 'bigwheel-result lose';
+      } else if(mult < 1){
+        SFX.lose();
+        wheelResult.innerHTML = `×${mult} — вернулось ${win} ★ (${profit} ★)`;
+        wheelResult.className = 'bigwheel-result lose';
+      } else if(mult === 1){
+        SFX.click();
+        wheelResult.innerHTML = `×1 — возврат ставки (${win} ★)`;
+        wheelResult.className = 'bigwheel-result info';
+      } else {
+        SFX.win(mult >= 3 ? 'epic' : 'rare');
+        wheelResult.innerHTML = `🎉 ×${mult} — выигрыш ${win} ★ (+${profit} ★)`;
+        wheelResult.className = 'bigwheel-result win';
+      }
+    }, 250);
+  });
+}
+
+/* ===== UPGRADER TAB — прокачка подарка в другой подарок ===== */
+let upgGame = { sourceId: null, targetId: null, spinning: false };
+
+function resetUpgGame(){
+  upgGame.sourceId = null;
+  upgGame.targetId = null;
+  upgGame.spinning = false;
+  upgStep1.style.display = '';
+  upgStep2.style.display = 'none';
+  upgStep3.style.display = 'none';
+  renderUpgSourceGrid();
+}
+
+function refreshUpgraderTab(){
+  // Если мы в шаге 1 — просто обновляем сетку.
+  // Если в шаге 2 — обновляем цель (может пропасть подарок).
+  // Если в шаге 3 — не трогаем, там уже результат.
+  if(upgStep1.style.display !== 'none'){
+    renderUpgSourceGrid();
+  } else if(upgStep2.style.display !== 'none'){
+    renderUpgTargetGrid();
+  }
+}
+
+function renderUpgSourceGrid(){
+  const entries = Object.entries(state.inventory).filter(([,c]) => c > 0);
+  const upgradable = entries
+    .map(([id, count]) => ({ g: GIFTS.find(x => x.id === id), count }))
+    .filter(x => x.g && x.g.type === 'gift' && GIFTS.some(y => y.type === 'gift' && y.price > x.g.price));
+
+  if(upgradable.length === 0){
+    upgSourceGrid.innerHTML = '<div class="empty">Нет подарков для апгрейда — крути рулетку 🎰</div>';
+    return;
+  }
+
+  upgSourceGrid.innerHTML = upgradable.map(({g, count}) => `
+    <button class="upg-gift-btn" data-source="${g.id}">
+      <span class="count-badge">×${count}</span>
+      <img class="u-img" src="${g.img}" alt="${g.name}">
+      <div class="u-name">${g.name}</div>
+      <div class="u-price">${g.price} <img src="${STAR_IMG}" alt="★"></div>
+    </button>
+  `).join('');
+}
+
+function selectUpgSource(id){
+  const g = GIFTS.find(x => x.id === id);
+  if(!g || g.type !== 'gift') return;
+  if(!state.inventory[id]) return;
+
+  upgGame.sourceId = id;
+  upgGame.targetId = null;
+  SFX.click();
+
+  upgStep1.style.display = 'none';
+  upgStep2.style.display = '';
+  upgStep3.style.display = 'none';
+
+  upgSelectedSource.innerHTML = `
+    <img src="${g.img}" alt="${g.name}">
+    <span>${g.name}</span>
+    <span class="wi-arrow">→</span>
+    <span style="color:var(--text-d);font-weight:600">выбери цель</span>
+  `;
+  renderUpgTargetGrid();
+}
+
+function renderUpgTargetGrid(){
+  const source = GIFTS.find(x => x.id === upgGame.sourceId);
+  if(!source) return;
+
+  const targets = GIFTS.filter(g => g.type === 'gift' && g.price > source.price)
+                       .sort((a,b) => a.price - b.price);
+
+  if(targets.length === 0){
+    upgTargetGrid.innerHTML = '<div class="empty">Некуда апгрейдить — это максимальный подарок.</div>';
+    return;
+  }
+
+  upgTargetGrid.innerHTML = targets.map(t => {
+    const chance = getUpgradeChance(source, t);
+    const fee = getUpgradeFee(t);
+    const canAfford = state.balance >= fee;
+    return `<button class="upg-gift-btn ${canAfford ? '' : 'disabled'}" data-target="${t.id}" ${canAfford ? '' : 'disabled'}>
+      <img class="u-img" src="${t.img}" alt="${t.name}">
+      <div class="u-name">${t.name}</div>
+      <div class="u-price">${t.price} <img src="${STAR_IMG}" alt="★"></div>
+      <div class="u-chance">шанс ${chance}%</div>
+      <div class="u-fee">комиссия ${fee} <img src="${STAR_IMG}" alt="★"></div>
+    </button>`;
+  }).join('');
+}
+
+function selectUpgTarget(id){
+  const source = GIFTS.find(x => x.id === upgGame.sourceId);
+  const target = GIFTS.find(x => x.id === id);
+  if(!source || !target) return;
+  if(!state.inventory[source.id]) return;
+
+  upgGame.targetId = id;
+  SFX.click();
+
+  upgStep1.style.display = 'none';
+  upgStep2.style.display = 'none';
+  upgStep3.style.display = '';
+
+  const chance = getUpgradeChance(source, target);
+  const fee = getUpgradeFee(target);
+
+  upgFinalLine.innerHTML = `
+    <img src="${source.img}" alt="${source.name}">
+    <span>${source.name}</span>
+    <span class="wi-arrow">→</span>
+    <img src="${target.img}" alt="${target.name}">
+    <span style="color:var(--accent)">${target.name}</span>
+  `;
+  upgInfoLine.innerHTML = `Шанс <span class="upg-mult">${chance}%</span> · Комиссия <span class="upg-fee-v">${fee} ★</span>`;
+
+  renderUpgraderWheel(chance);
+  upgraderResult.textContent = '';
+  upgraderResult.className = 'bigwheel-result';
+  upgAfterResult.style.display = 'none';
+  upgraderSpinBtn.style.display = '';
+}
+
+function renderUpgraderWheel(chance){
+  const cx = 150, cy = 150, r = 130;
+  const α = chance * 3.6;
+  const αRad = α * Math.PI / 180;
+  const ex = cx + r * Math.sin(αRad);
+  const ey = cy - r * Math.cos(αRad);
+  const largeArc = α > 180 ? 1 : 0;
+  const winPath = α > 0 ? `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${largeArc} 1 ${ex} ${ey} Z` : '';
+
+  let svg = '';
+  svg += `<defs>
+    <linearGradient id="upgWinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#0a1424"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e3a5f"/>`;
+  svg += winPath ? `<path d="${winPath}" fill="url(#upgWinGrad)"/>` : '';
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2563eb" stroke-width="4"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="40" fill="#0a1424" stroke="#2563eb" stroke-width="3"/>`;
+  svg += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#7ba0c9" letter-spacing="1">ШАНС</text>`;
+  svg += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="22" font-weight="900" fill="#38bdf8">${chance}%</text>`;
+
+  if(chance >= 4){
+    const winCenterA = α / 2;
+    const winCenterR = winCenterA * Math.PI / 180;
+    const wtx = cx + r * 0.72 * Math.sin(winCenterR);
+    const wty = cy - r * 0.72 * Math.cos(winCenterR);
+    let wrot = winCenterA;
+    if(wrot > 90 && wrot < 270) wrot += 180;
+    svg += `<text x="${wtx.toFixed(2)}" y="${wty.toFixed(2)}" text-anchor="middle" dominant-baseline="middle"
+      font-size="${chance < 8 ? 12 : 16}" font-weight="900" fill="#fff"
+      transform="rotate(${wrot.toFixed(2)} ${wtx.toFixed(2)} ${wty.toFixed(2)})"
+      style="paint-order:stroke;stroke:#0a1424;stroke-width:2.5px;">${chance < 8 ? 'WIN' : 'ВЫИГРЫШ'}</text>`;
+  }
+  if(360 - α >= 8){
+    const loseCenterA = α + (360 - α) / 2;
+    const loseCenterR = loseCenterA * Math.PI / 180;
+    const ltx = cx + r * 0.72 * Math.sin(loseCenterR);
+    const lty = cy - r * 0.72 * Math.cos(loseCenterR);
+    let lrot = loseCenterA;
+    if(lrot > 90 && lrot < 270) lrot += 180;
+    svg += `<text x="${ltx.toFixed(2)}" y="${lty.toFixed(2)}" text-anchor="middle" dominant-baseline="middle"
+      font-size="14" font-weight="700" fill="#7ba0c9"
+      transform="rotate(${lrot.toFixed(2)} ${ltx.toFixed(2)} ${lty.toFixed(2)})"
+      style="paint-order:stroke;stroke:#0a1424;stroke-width:2px;">ПРОИГРЫШ</text>`;
+  }
+
+  upgraderWheel.innerHTML = svg;
+}
+
+function spinUpgraderGame(){
+  if(upgGame.spinning) return;
+  const source = GIFTS.find(x => x.id === upgGame.sourceId);
+  const target = GIFTS.find(x => x.id === upgGame.targetId);
+  if(!source || !target) return;
+  if(!state.inventory[source.id]) return;
+
+  const chance = getUpgradeChance(source, target);
+  const fee = getUpgradeFee(target);
+
+  if(state.balance < fee){
+    upgraderResult.textContent = 'Не хватает звёзд для комиссии';
+    upgraderResult.className = 'bigwheel-result lose';
+    return;
+  }
+
+  upgGame.spinning = true;
+  state.balance -= fee;
+  state.inventory[source.id]--;
+  if(state.inventory[source.id] <= 0) delete state.inventory[source.id];
+
+  let win;
+  if(admin.forceUpgrader === 'win') win = true;
+  else if(admin.forceUpgrader === 'lose') win = false;
+  else win = Math.random() * 100 < chance;
+
+  renderUpgraderWheel(chance);
+  SFX.spinStart();
+
+  upgraderSpinBtn.style.display = 'none';
+  upgAfterResult.style.display = 'none';
+  upgraderResult.textContent = '';
+  upgraderResult.className = 'bigwheel-result';
+
+  const α = chance * 3.6;
+  const N = 6;
+  let X;
+  if(win){
+    const m = Math.min(8, α * 0.15);
+    X = (360 - α + m) + Math.random() * Math.max(1, α - 2 * m);
+  } else {
+    const loseW = 360 - α;
+    const m = Math.min(8, loseW * 0.15);
+    X = m + Math.random() * Math.max(1, loseW - 2 * m);
+  }
+  const rotation = 360 * N + X;
+
+  upgraderWheel.style.transition = 'none';
+  upgraderWheel.style.transform = 'rotate(0deg)';
+  void upgraderWheel.offsetWidth;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    upgraderWheel.style.transition = 'transform 5s cubic-bezier(0.15, 0.9, 0.15, 1)';
+    upgraderWheel.style.transform = `rotate(${rotation}deg)`;
+  }));
+
+  scheduleTicks(5000, () => {
+    SFX.tickEnd();
+    setTimeout(() => {
+      upgGame.spinning = false;
+      if(win){
+        state.inventory[target.id] = (state.inventory[target.id] || 0) + 1;
+        SFX.upgradeWin();
+        upgraderResult.innerHTML = `✓ Успех! ${source.name} → ${target.name}`;
+        upgraderResult.className = 'bigwheel-result win';
+      } else {
+        SFX.upgradeLose();
+        upgraderResult.innerHTML = `✗ Провал! ${source.name} потерян`;
+        upgraderResult.className = 'bigwheel-result lose';
+      }
+      save(); renderAll();
+
+      // показать кнопки "Ещё раз" / "Выбрать другой"
+      upgAfterResult.style.display = 'flex';
+      if(state.inventory[source.id]){
+        upgAgainBtn.style.display = '';
+      } else {
+        upgAgainBtn.style.display = 'none';
+      }
+    }, 250);
+  });
+}
+
+/* ===== TABS ===== */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    if(spinning || bigWheelSpinning || upgGame.spinning) return;
+    SFX.click();
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    document.getElementById('tab-' + tab.dataset.tab).style.display = '';
+
+    if(tab.dataset.tab === 'upgrader' && !upgGame.spinning){
+      // при переходе на вкладку — если не в середине игры, вернём на шаг 1
+      if(upgStep3.style.display === 'none'){
+        // остаёмся на текущем шаге, просто обновим сетки
+        refreshUpgraderTab();
+      }
+    }
+  });
+});
+
+/* ===== EVENTS ===== */
+spinBtn.addEventListener('click', spin);
+bonusBtn.addEventListener('click', () => {
+  state.balance += 50; SFX.bonus(); save(); renderBalance(); updateControls();
+  refreshUpgraderTab();
+});
+invGrid.addEventListener('click', (e) => {
+  const sellBtn = e.target.closest('[data-sell]');
+  if(sellBtn){ sellOne(sellBtn.dataset.sell); return; }
+  const upgBtn = e.target.closest('[data-upgrade]');
+  if(upgBtn){ SFX.click(); openUpgrade(upgBtn.dataset.upgrade); return; }
+});
+sellAllBtn.addEventListener('click', sellAll);
+document.getElementById('modalClose').addEventListener('click', () => { SFX.click(); closeModal(); });
+modal.addEventListener('click', (e) => { if(e.target === modal){ SFX.click(); closeModal(); } });
+upgTargets.addEventListener('click', (e) => {
+  const btn = e.target.closest('.upg-target');
+  if(!btn || btn.disabled) return;
+  const source = GIFTS.find(g => g.id === upgradeSourceId);
+  const target = GIFTS.find(g => g.id === btn.dataset.target);
+  if(!source || !target) return;
+  performUpgrade(source, target);
+});
+upgActions.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  SFX.click();
+  if(btn.dataset.action === 'again') openUpgrade(upgradeSourceId);
+  else if(btn.dataset.action === 'close') closeUpgrade();
+});
+upgradeModal.addEventListener('click', (e) => { if(e.target === upgradeModal){ SFX.click(); closeUpgrade(); } });
+minesStart.addEventListener('click', startMines);
+minesCashout.addEventListener('click', () => cashoutMines(false));
+minesGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('.mine-tile');
+  if(!btn || btn.disabled) return;
+  const idx = parseInt(btn.dataset.idx, 10);
+  if(isNaN(idx)) return;
+  clickMineTile(idx);
+});
+minesBet.addEventListener('keypress', (e) => { if(e.key === 'Enter') startMines(); });
+wheelSpinBtn.addEventListener('click', spinBigWheel);
+wheelBet.addEventListener('keypress', (e) => { if(e.key === 'Enter') spinBigWheel(); });
+
+/* ===== UPGRADER TAB EVENTS ===== */
+upgSourceGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-source]');
+  if(!btn || btn.disabled) return;
+  selectUpgSource(btn.dataset.source);
+});
+upgTargetGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-target]');
+  if(!btn || btn.disabled) return;
+  selectUpgTarget(btn.dataset.target);
+});
+upgBackBtn.addEventListener('click', () => {
+  SFX.click();
+  upgGame.targetId = null;
+  upgStep2.style.display = 'none';
+  upgStep3.style.display = 'none';
+  upgStep1.style.display = '';
+  renderUpgSourceGrid();
+});
+upgraderSpinBtn.addEventListener('click', spinUpgraderGame);
+upgAgainBtn.addEventListener('click', () => {
+  SFX.click();
+  // Пытаемся сразу перезапустить на тот же таргет
+  if(upgGame.sourceId && upgGame.targetId && state.inventory[upgGame.sourceId]){
+    selectUpgTarget(upgGame.targetId);
+  } else {
+    resetUpgGame();
+  }
+});
+upgNewBtn.addEventListener('click', () => {
+  SFX.click();
+  resetUpgGame();
+});
+
+/* ===== ADMIN ===== */
+const adminBtn = document.getElementById('adminBtn');
+const adminAuth = document.getElementById('adminAuth');
+const adminPass = document.getElementById('adminPass');
+const adminErr = document.getElementById('adminErr');
+const adminAuthOk = document.getElementById('adminAuthOk');
+const adminAuthCancel = document.getElementById('adminAuthCancel');
+const adminPanel = document.getElementById('adminPanel');
+const admForceSpin = document.getElementById('admForceSpin');
+const admForceUpgrade = document.getElementById('admForceUpgrade');
+const admForceMines = document.getElementById('admForceMines');
+const admForceWheel = document.getElementById('admForceWheel');
+const admForceUpgrader = document.getElementById('admForceUpgrader');
+const admSetBalance = document.getElementById('admSetBalance');
+const admSetBalanceBtn = document.getElementById('admSetBalanceBtn');
+const admReset = document.getElementById('admReset');
+const admClose = document.getElementById('admClose');
+
+(function(){
+  const opts = [`<option value="">Авто (случайно)</option>`];
+  GIFTS.forEach(g => {
+    const label = g.type === 'currency' ? `${g.name} (+${g.amount} ★)` :
+                  g.type === 'nothing' ? '✕ Пусто' :
+                  `${g.name} (${g.price} ★)`;
+    opts.push(`<option value="${g.id}">${label}</option>`);
+  });
+  admForceSpin.innerHTML = opts.join('');
+})();
+
+function openAdminAuth(){
+  adminPass.value = ''; adminErr.textContent = '';
+  adminPass.classList.remove('err');
+  adminAuth.classList.add('show');
+  setTimeout(() => adminPass.focus(), 100);
+}
+function closeAdminAuth(){ adminAuth.classList.remove('show'); }
+function openAdminPanel(){
+  admForceSpin.value = admin.forceSpin || '';
+  admForceUpgrade.value = admin.forceUpgrade || '';
+  admForceMines.value = admin.forceMines || '';
+  admForceWheel.value = admin.forceWheel !== null && admin.forceWheel !== undefined ? String(admin.forceWheel) : '';
+  admForceUpgrader.value = admin.forceUpgrader || '';
+  admSetBalance.value = state.balance;
+  adminPanel.classList.add('show');
+}
+function closeAdminPanel(){ adminPanel.classList.remove('show'); }
+
+adminBtn.addEventListener('click', openAdminAuth);
+adminAuthCancel.addEventListener('click', () => { SFX.click(); closeAdminAuth(); });
+adminAuth.addEventListener('click', (e) => { if(e.target === adminAuth) closeAdminAuth(); });
+
+function tryAdminLogin(){
+  if(checkAdminPassword(adminPass.value)){
+    SFX.win('epic'); closeAdminAuth(); openAdminPanel();
+  } else {
+    SFX.lose();
+    adminErr.textContent = 'Неверный пароль';
+    adminPass.classList.add('err');
+    setTimeout(() => adminPass.classList.remove('err'), 400);
+    adminPass.value = ''; adminPass.focus();
+  }
+}
+adminAuthOk.addEventListener('click', tryAdminLogin);
+adminPass.addEventListener('keypress', (e) => { if(e.key === 'Enter') tryAdminLogin(); });
+
+admForceSpin.addEventListener('change', () => { admin.forceSpin = admForceSpin.value || null; save(); });
+admForceUpgrade.addEventListener('change', () => { admin.forceUpgrade = admForceUpgrade.value || null; save(); });
+admForceMines.addEventListener('change', () => { admin.forceMines = admForceMines.value || null; save(); });
+admForceWheel.addEventListener('change', () => {
+  admin.forceWheel = admForceWheel.value === '' ? null : admForceWheel.value;
+  save();
+});
+admForceUpgrader.addEventListener('change', () => {
+  admin.forceUpgrader = admForceUpgrader.value || null;
+  save();
+});
+
+adminPanel.querySelectorAll('[data-add]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const amt = parseInt(btn.dataset.add, 10);
+    state.balance += amt;
+    save(); renderBalance(); updateControls();
+    refreshUpgraderTab();
+    SFX.win('rare');
+  });
+});
+
+admSetBalanceBtn.addEventListener('click', () => {
+  const v = parseInt(admSetBalance.value, 10);
+  if(isNaN(v) || v < 0){ admSetBalance.value = state.balance; return; }
+  state.balance = v;
+  save(); renderBalance(); updateControls();
+  refreshUpgraderTab();
+  SFX.click();
+});
+
+admReset.addEventListener('click', () => {
+  if(!confirm('Сбросить весь прогресс? Баланс, инвентарь и настройки админки обнулятся.')) return;
+  state = { balance: START_BALANCE, inventory: {} };
+  admin = { forceSpin: null, forceUpgrade: null, forceMines: null, forceWheel: null, forceUpgrader: null };
+  save();
+  renderAll(); renderMinesGrid(); updateMinesControls();
+  admForceSpin.value = ''; admForceUpgrade.value = ''; admForceMines.value = '';
+  admForceWheel.value = ''; admForceUpgrader.value = '';
+  admSetBalance.value = state.balance;
+  resetUpgGame();
+  SFX.mineCashout();
+});
+
+admClose.addEventListener('click', () => { SFX.click(); closeAdminPanel(); });
+adminPanel.addEventListener('click', (e) => { if(e.target === adminPanel) closeAdminPanel(); });
+
+/* ===== INIT ===== */
+initSnow();
+load();
+updateMuteBtn();
+renderGiftList();
+renderAll();
+renderMinesGrid();
+updateMinesControls();
+renderBigWheel();
+resetUpgGame();
+</script>
+</body>
+</html>
