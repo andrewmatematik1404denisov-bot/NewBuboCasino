@@ -2,11 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>BuboGram — Казино подарков</title>
 <link rel="icon" type="image/png" href="buba.png">
 <link rel="apple-touch-icon" href="buba.png">
 <link rel="shortcut icon" type="image/png" href="buba.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
     --accent:#38bdf8;--accent-2:#0ea5e9;--accent-b:#7dd3fc;
@@ -15,10 +16,20 @@
     --border:#1e3a5f;--border-b:#2563eb;
     --text:#bae6fd;--text-m:#7ba0c9;--text-d:#4a6b8a;--dark:#0a1424;
   }
-  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
     background:radial-gradient(circle at 50% 0%,#0c2a4a 0%,#081a2e 55%,#050e18 100%);
-    color:#fff;min-height:100vh;padding:24px 16px 60px;-webkit-font-smoothing:antialiased}
+    color:#fff;min-height:100vh;min-height:100dvh;padding:24px 16px 60px;
+    padding-left:max(16px, env(safe-area-inset-left));
+    padding-right:max(16px, env(safe-area-inset-right));
+    padding-bottom:max(60px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden}
+
+  /* Все поля/кнопки минимум 16px — iOS не зумит при фокусе */
+  input, select, textarea, button{font-size:16px}
 
   .bg-usernames{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden;
     display:flex;align-items:center;justify-content:center}
@@ -214,18 +225,23 @@
   .mines-controls label{display:flex;flex-direction:column;gap:5px;font-size:11px;
     color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
   .mines-input{padding:11px 14px;font-size:16px;font-weight:700;background:var(--panel);color:var(--accent);
-    border:1px solid var(--border);border-radius:10px;font-family:inherit;width:120px;text-align:center}
+    border:1px solid var(--border);border-radius:10px;font-family:inherit;width:120px;text-align:center;
+    -moz-appearance:textfield}
+  .mines-input::-webkit-inner-spin-button,.mines-input::-webkit-outer-spin-button{
+    -webkit-appearance:none;margin:0}
   .mines-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
   .mines-input:disabled{opacity:.5}
   .mines-select{padding:11px 36px 11px 14px;font-size:15px;font-weight:700;background:var(--panel);color:#fff;
     border:1px solid var(--border);border-radius:10px;font-family:inherit;cursor:pointer;appearance:none;
+    -webkit-appearance:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2338bdf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center}
   .mines-select:focus{outline:none;border-color:var(--accent)}
   .mines-select:disabled{opacity:.5;cursor:not-allowed}
   .mines-start{padding:14px 34px;font-size:16px;font-weight:800;
     background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;border-radius:12px;
-    cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 6px 20px var(--glow)}
+    cursor:pointer;font-family:inherit;transition:.15s;box-shadow:0 6px 20px var(--glow);
+    touch-action:manipulation}
   .mines-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 30px var(--glow-s)}
   .mines-start:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
   .mines-info{text-align:center;color:var(--text);font-size:14px;font-weight:600;
@@ -235,7 +251,8 @@
   .mine-tile{aspect-ratio:1;background:linear-gradient(180deg,var(--panel-h),var(--panel));border:1px solid var(--border);
     border-radius:12px;cursor:pointer;font-size:28px;display:flex;align-items:center;justify-content:center;
     transition:all .15s;font-family:inherit;color:#fff;
-    box-shadow:inset 0 -3px 0 rgba(0,0,0,.4);padding:0}
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.4);padding:0;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .mine-tile:hover:not(:disabled):not(.revealed):not(.mine){transform:translateY(-2px);
     border-color:var(--accent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.4),0 4px 16px rgba(56,189,248,.35)}
   .mine-tile:active:not(:disabled):not(.revealed):not(.mine){transform:translateY(0)}
@@ -250,7 +267,7 @@
   .mines-cashout{display:none;padding:14px 40px;font-size:16px;font-weight:800;
     background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--dark);border:none;border-radius:12px;
     cursor:pointer;font-family:inherit;transition:.15s;margin:0 auto;
-    box-shadow:0 6px 24px rgba(56,189,248,.45)}
+    box-shadow:0 6px 24px rgba(56,189,248,.45);touch-action:manipulation}
   .mines-cashout:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 32px rgba(56,189,248,.6)}
   .mines-cashout:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
   .mines-msg{text-align:center;font-size:16px;font-weight:800;margin-top:14px;min-height:24px}
@@ -279,7 +296,6 @@
   .bigwheel-legend span{display:inline-flex;align-items:center;gap:6px}
   .bigwheel-legend i{display:inline-block;width:14px;height:14px;border-radius:4px}
 
-  /* ===== UPGRADER GAME (gift → gift) ===== */
   .upgrader-panel{background:var(--panel-d);border:1px solid var(--border);border-radius:18px;padding:26px 22px}
   .upgrader-panel h2{margin:0 0 10px;text-align:center;font-size:22px;color:var(--accent)}
   .upgrader-hint{font-size:12px;color:var(--text-d);text-align:center;margin:0 0 22px;line-height:1.6;
@@ -291,7 +307,7 @@
   .upg-gift-btn{background:var(--panel);border:1px solid var(--border);border-radius:12px;
     padding:12px 8px;cursor:pointer;color:#fff;font-family:inherit;
     display:flex;flex-direction:column;align-items:center;gap:4px;
-    transition:.15s;position:relative}
+    transition:.15s;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .upg-gift-btn:hover:not(.disabled){border-color:var(--accent);background:var(--panel-h);transform:translateY(-2px)}
   .upg-gift-btn.disabled{opacity:.4;cursor:not-allowed}
   .upg-gift-btn .u-img{width:60px;height:60px;object-fit:contain}
@@ -320,25 +336,30 @@
   .upg-back-btn:hover{color:var(--accent)}
 
   #adminBtn{position:fixed;bottom:0;left:0;width:100px;height:100px;
-    background:transparent;border:none;opacity:0;cursor:pointer;z-index:9999;padding:0}
+    background:transparent;border:none;opacity:0;cursor:pointer;z-index:9999;padding:0;
+    -webkit-tap-highlight-color:transparent}
   .admin-modal{position:fixed;inset:0;background:rgba(3,8,16,.92);display:none;align-items:center;
-    justify-content:center;z-index:10000;backdrop-filter:blur(6px);padding:20px}
+    justify-content:center;z-index:10000;backdrop-filter:blur(6px);padding:20px;overflow-y:auto}
   .admin-modal.show{display:flex}
   .admin-card{background:linear-gradient(180deg,#12203a,#0a1424);border:1px solid #2563eb;
     border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
-    box-shadow:0 0 60px rgba(56,189,248,.4);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+    box-shadow:0 0 60px rgba(56,189,248,.4);animation:pop .35s cubic-bezier(.2,1.5,.4,1);
+    margin:auto}
   .admin-title{font-size:13px;letter-spacing:3px;color:#2563eb;text-transform:uppercase;
     margin-bottom:18px;font-weight:700;text-align:center}
   .admin-input{width:100%;padding:14px 16px;font-size:16px;font-weight:700;background:#0a1424;
     color:#38bdf8;border:1px solid #2563eb;border-radius:10px;font-family:inherit;
-    letter-spacing:.5px;text-align:center;box-sizing:border-box}
+    letter-spacing:.5px;text-align:center;box-sizing:border-box;
+    -webkit-text-security:disc;text-security:disc;
+    -webkit-user-select:text;user-select:text}
   .admin-input:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2)}
   .admin-input.err{animation:shake .35s}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
   .admin-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
   .admin-actions button{flex:1;padding:12px 20px;font-size:14px;font-weight:800;
     background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#0a1424;border:none;
-    border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s}
+    border-radius:10px;cursor:pointer;font-family:inherit;transition:.15s;
+    touch-action:manipulation}
   .admin-actions button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,.5)}
   .admin-actions button.cancel{background:#0f1a2e;color:#7ba0c9;border:1px solid #1e3a5f}
   .admin-actions button.cancel:hover{background:#162844;color:#fff;box-shadow:none}
@@ -348,23 +369,148 @@
     letter-spacing:1px;margin-bottom:6px;display:block}
   .admin-select{width:100%;padding:11px 36px 11px 14px;font-size:14px;font-weight:700;
     background:#0f1a2e;color:#fff;border:1px solid #1e3a5f;border-radius:10px;
-    font-family:inherit;cursor:pointer;appearance:none;
+    font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2338bdf8' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center}
   .admin-select:focus{outline:none;border-color:#38bdf8}
   .admin-btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
   .admin-btn{padding:10px 6px;font-size:13px;font-weight:800;background:#0f1a2e;color:#38bdf8;
-    border:1px solid #1e3a5f;border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s}
+    border:1px solid #1e3a5f;border-radius:8px;cursor:pointer;font-family:inherit;transition:.15s;
+    touch-action:manipulation}
   .admin-btn:hover{background:#162844;border-color:#38bdf8}
   .admin-btn.danger{color:#ef4444;border-color:#7f1d1d}
   .admin-btn.danger:hover{background:#2a1010;border-color:#ef4444}
 
-  @media (max-width:500px){
-    .mines-grid{gap:6px}.mine-tile{font-size:22px}
-    .mines-controls{gap:10px}.mines-input{width:100px}
-    .upg-gift-grid{grid-template-columns:repeat(3,1fr)}
-    .upg-selected-line{font-size:13px;padding:10px 14px}
+  /* ===== ПЛАНШЕТЫ И БОЛЬШИЕ ТЕЛЕФОНЫ ===== */
+  @media (max-width: 768px){
+    body{padding:16px 12px 40px;
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      padding-bottom:max(40px, env(safe-area-inset-bottom))}
+
+    header{flex-direction:column;gap:10px;align-items:stretch}
+    .logo{justify-content:center}
+    .header-right{width:100%;justify-content:space-between}
+
+    .tabs{gap:6px}
+    .tab{padding:10px 14px;font-size:13px;flex:1 1 calc(50% - 3px);text-align:center;min-width:0}
+
+    .roulette{height:150px}
+    .card{flex:0 0 100px;width:100px;height:120px}
+    .card img.item-img{width:68px;height:68px}
+    .card .nothing-mark{font-size:38px}
+    .card .card-amount{font-size:11px}
+    .card .card-amount img{width:12px;height:12px}
+
+    .spin-btn{padding:14px 28px;font-size:16px;width:100%;max-width:340px}
+    .bonus-btn{width:100%;max-width:340px}
+
+    .section{margin-top:32px}
+    .section h2{font-size:15px}
+    .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+    .tile{padding:12px 8px}
+    .tile img.item-img{width:64px;height:64px}
+    .tile .t-name{font-size:12px}
+    .tile .t-price{font-size:11px}
+    .tile .t-chance{font-size:10px}
+    .tile .nothing-mark.large{height:64px;font-size:42px}
+
+    .mines-panel,.bigwheel-panel,.upgrader-panel{padding:18px 14px}
+    .mines-panel h2,.bigwheel-panel h2,.upgrader-panel h2{font-size:19px}
+    .mines-controls{gap:10px}
+    .mines-input{width:100px;padding:10px 12px}
+    .mines-start{padding:12px 24px;font-size:15px}
+    .mines-grid{max-width:100%;gap:6px}
+    .mine-tile{font-size:22px}
+
+    .bigwheel-wrap{width:280px;max-width:88vw}
+    .big-wheel-pointer{border-left-width:13px;border-right-width:13px;border-top-width:26px;top:-4px}
+
+    .upgrader-wrap{width:280px;max-width:88vw}
+    .upg-gift-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+    .upg-gift-btn{padding:10px 6px}
+    .upg-gift-btn .u-img{width:52px;height:52px}
+    .upg-gift-btn .u-name{font-size:12px}
+    .upg-step-title{font-size:12px;letter-spacing:1px}
+    .upg-selected-line{font-size:13px;padding:10px 14px;gap:8px}
     .upg-selected-line img{width:28px;height:28px}
+
+    .modal-card{padding:28px 28px}
+    .modal-card img.win-img{width:110px;height:110px}
+    .modal-card h3{font-size:20px}
+    .upgrade-card{padding:22px 16px}
+    .upg-targets{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+    .wheel-wrap{width:190px;height:190px}
+
+    .admin-card{padding:22px 18px}
+    .admin-actions{flex-direction:row}
+  }
+
+  /* ===== МАЛЕНЬКИЕ ТЕЛЕФОНЫ ===== */
+  @media (max-width: 480px){
+    .logo{font-size:20px;gap:8px}
+    .logo-img{width:30px;height:30px}
+    .balance{font-size:14px;padding:7px 14px}
+    .balance img{width:17px;height:17px}
+    .mute-btn{width:38px;height:38px;font-size:16px}
+
+    .tab{padding:9px 8px;font-size:12px}
+
+    .roulette{height:135px}
+    .card{flex:0 0 88px;width:88px;height:105px;gap:6px;padding:6px}
+    .card img.item-img{width:56px;height:56px}
+    .card .nothing-mark{font-size:32px}
+    .card-name{font-size:11px}
+
+    .section h2{font-size:14px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .tile img.item-img{width:58px;height:58px}
+    .tile .nothing-mark.large{height:58px;font-size:38px}
+
+    .mines-panel,.bigwheel-panel,.upgrader-panel{padding:14px 10px}
+    .mines-panel h2,.bigwheel-panel h2,.upgrader-panel h2{font-size:17px}
+    .mines-controls{flex-direction:column;align-items:stretch;gap:10px}
+    .mines-controls label{width:100%}
+    .mines-input,.mines-select{width:100%}
+    .mines-start{width:100%}
+
+    .bigwheel-wrap{width:250px}
+    .upgrader-wrap{width:250px}
+
+    .upg-gift-grid{grid-template-columns:repeat(2,1fr)}
+    .upg-selected-line{font-size:12px;padding:8px 10px}
+    .upg-selected-line img{width:24px;height:24px}
+
+    .modal{padding:12px}
+    .modal-card{padding:24px 18px;border-radius:20px}
+    .modal-card img.win-img{width:96px;height:96px}
+    .modal-card h3{font-size:18px}
+    .modal-card button{padding:11px 28px;font-size:14px}
+
+    .upgrade-card{padding:18px 12px}
+    .upg-targets{grid-template-columns:repeat(2,1fr);gap:8px}
+    .wheel-wrap{width:165px;height:165px}
+    .upg-source{margin-bottom:6px}
+    .src-card{padding:8px 14px;gap:10px}
+    .src-card img{width:36px;height:36px}
+    .upg-action-btn{padding:10px 20px;font-size:13px;flex:1}
+
+    .admin-card{padding:20px 14px;border-radius:16px}
+    .admin-input{font-size:16px;padding:12px}
+    .admin-actions{flex-direction:column;gap:8px}
+    .admin-actions button{width:100%;padding:12px}
+    .admin-title{font-size:12px;letter-spacing:2px;margin-bottom:14px}
+
+    footer{margin-top:36px;font-size:11px}
+  }
+
+  /* ===== ОЧЕНЬ МАЛЕНЬКИЕ (iPhone SE, старые) ===== */
+  @media (max-width: 360px){
+    .balance{font-size:13px;padding:6px 12px}
+    .tab{padding:8px 6px;font-size:11px}
+    .bigwheel-wrap{width:220px}
+    .upgrader-wrap{width:220px}
+    .wheel-wrap{width:150px;height:150px}
   }
 </style>
 </head>
@@ -408,7 +554,7 @@
       (💎) увеличивает множитель. Забери выигрыш в любой момент. Попадёшь на мину — потеряешь ставку.</p>
     <div class="mines-controls">
       <label>Ставка (★)
-        <input type="number" id="minesBet" class="mines-input" value="10" min="10" step="10">
+        <input type="number" id="minesBet" class="mines-input" value="10" min="10" step="10" inputmode="numeric">
       </label>
       <label>Мин на поле
         <select id="minesCount" class="mines-select">
@@ -435,7 +581,7 @@
       получишь: ×0 — теряешь всё, ×1 — возврат ставки, ×2 и выше — профит.</p>
     <div class="bigwheel-controls">
       <label>Ставка (★)
-        <input type="number" id="wheelBet" class="mines-input" value="10" min="10" step="10">
+        <input type="number" id="wheelBet" class="mines-input" value="10" min="10" step="10" inputmode="numeric">
       </label>
       <button id="wheelSpinBtn" class="mines-start">🎡 Крутить</button>
     </div>
@@ -540,7 +686,13 @@
 <div class="admin-modal" id="adminAuth">
   <div class="admin-card">
     <div class="admin-title">🔒 Admin Access</div>
-    <input type="password" id="adminPass" class="admin-input" placeholder="Введите пароль" autocomplete="off">
+    <input type="text" id="adminPass" class="admin-input"
+           placeholder="Введите пароль"
+           autocomplete="off"
+           autocorrect="off"
+           autocapitalize="off"
+           spellcheck="false"
+           inputmode="text">
     <div class="admin-err" id="adminErr"></div>
     <div class="admin-actions">
       <button class="cancel" id="adminAuthCancel">Отмена</button>
@@ -612,7 +764,7 @@
     <div class="admin-section">
       <label class="admin-label">Установить баланс</label>
       <div class="admin-btn-row" style="grid-template-columns:1fr auto">
-        <input type="number" id="admSetBalance" class="admin-input" placeholder="0" min="0" style="text-align:left">
+        <input type="number" id="admSetBalance" class="admin-input" placeholder="0" min="0" style="text-align:left" inputmode="numeric">
         <button class="admin-btn" id="admSetBalanceBtn" style="padding:10px 18px">ОК</button>
       </div>
     </div>
@@ -631,6 +783,14 @@
 </div>
 
 <script>
+/* ===== TELEGRAM WEB APP ===== */
+try{
+  if(window.Telegram && Telegram.WebApp){
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  }
+}catch(e){}
+
 /* ===== SNOW ===== */
 function initSnow(){
   const snow = document.getElementById('snow');
@@ -709,7 +869,6 @@ const SFX = (() => {
   };
 })();
 
-/* ===== CONSTANTS ===== */
 const STAR_IMG = 'star.png';
 const DIAMOND_IMG = 'алмащ.png';
 
@@ -739,14 +898,12 @@ let admin = { forceSpin: null, forceUpgrade: null, forceMines: null, forceWheel:
 let spinning = false, upgradeSourceId = null, bigWheelSpinning = false;
 let mines = { active:false, bet:0, mineCount:3, mineSet:new Set(), revealedSet:new Set(), finished:false };
 
-/* ===== ADMIN PASSWORD ===== */
 const _AP = [66,117,98,48,65,100,109,49,110,33,64,35,50,48,50,54,83,51,99,117,114,51,80,64,115,115,119,48,114,100,88,57,122,56,89,55,119,54,86,53,117,52,84,51,115,50,82,49,113,48,80];
 function checkAdminPassword(input){
   const expected = String.fromCharCode(..._AP);
   return input === expected;
 }
 
-/* ===== HELPERS ===== */
 function starIcon(){ return `<img class="star-ic" src="${STAR_IMG}" alt="★">`; }
 function pickGift(){
   const total = GIFTS.reduce((s,g)=>s+g.chance,0);
@@ -826,7 +983,6 @@ const wheelSpinBtn=document.getElementById('wheelSpinBtn');
 const bigWheel=document.getElementById('bigWheel');
 const wheelResult=document.getElementById('wheelResult');
 
-/* upgrader tab elements */
 const upgStep1 = document.getElementById('upgStep1');
 const upgStep2 = document.getElementById('upgStep2');
 const upgStep3 = document.getElementById('upgStep3');
@@ -843,7 +999,6 @@ const upgAgainBtn = document.getElementById('upgAgainBtn');
 const upgNewBtn = document.getElementById('upgNewBtn');
 const upgBackBtn = document.getElementById('upgBackBtn');
 
-/* ===== MUTE ===== */
 function updateMuteBtn(){
   muteBtn.textContent = SFX.isMuted() ? '🔇' : '🔊';
   muteBtn.classList.toggle('off', SFX.isMuted());
@@ -852,7 +1007,6 @@ muteBtn.addEventListener('click', () => {
   SFX.setMuted(!SFX.isMuted()); updateMuteBtn(); if(!SFX.isMuted()) SFX.click();
 });
 
-/* ===== RENDER ===== */
 function renderBalance(){ balanceEl.innerHTML = `<img src="${STAR_IMG}" alt="★"> ${state.balance}`; }
 function updateControls(){
   spinBtn.disabled = spinning || state.balance < COST;
@@ -895,7 +1049,6 @@ function renderInventory(){
 }
 function renderAll(){ renderBalance(); renderInventory(); updateControls(); }
 
-/* ===== TICKS ===== */
 function scheduleTicks(durationMs, onFinish){
   const start = performance.now();
   let lastTick = 0;
@@ -910,7 +1063,6 @@ function scheduleTicks(durationMs, onFinish){
   requestAnimationFrame(loop);
 }
 
-/* ===== SPIN (рулетка) ===== */
 function spin(){
   if(spinning) return;
   if(state.balance < COST) return;
@@ -967,7 +1119,6 @@ function showWin(g){
 }
 function closeModal(){ modal.classList.remove('show'); }
 
-/* ===== SELLING ===== */
 function sellOne(id){
   if(!state.inventory[id]) return;
   const g = GIFTS.find(x => x.id === id);
@@ -991,7 +1142,6 @@ function sellAll(){
   refreshUpgraderTab();
 }
 
-/* ===== UPGRADE MODAL (в инвентаре) ===== */
 function showView(v){
   upgTargetsView.style.display = v === 'targets' ? '' : 'none';
   upgWheelView.style.display   = v === 'wheel'   ? '' : 'none';
@@ -1136,7 +1286,6 @@ function performUpgrade(source, target){
   });
 }
 
-/* ===== MINES ===== */
 function shuffle(arr){
   for(let i = arr.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
@@ -1248,7 +1397,6 @@ function cashoutMines(auto){
   showMinesMsg(text, 'win');
 }
 
-/* ===== BIG WHEEL ===== */
 function renderBigWheel(){
   const cx = 150, cy = 150, r = 130;
   const n = 16;
@@ -1361,7 +1509,6 @@ function spinBigWheel(){
   });
 }
 
-/* ===== UPGRADER TAB — прокачка подарка в другой подарок ===== */
 let upgGame = { sourceId: null, targetId: null, spinning: false };
 
 function resetUpgGame(){
@@ -1375,9 +1522,6 @@ function resetUpgGame(){
 }
 
 function refreshUpgraderTab(){
-  // Если мы в шаге 1 — просто обновляем сетку.
-  // Если в шаге 2 — обновляем цель (может пропасть подарок).
-  // Если в шаге 3 — не трогаем, там уже результат.
   if(upgStep1.style.display !== 'none'){
     renderUpgSourceGrid();
   } else if(upgStep2.style.display !== 'none'){
@@ -1610,7 +1754,6 @@ function spinUpgraderGame(){
       }
       save(); renderAll();
 
-      // показать кнопки "Ещё раз" / "Выбрать другой"
       upgAfterResult.style.display = 'flex';
       if(state.inventory[source.id]){
         upgAgainBtn.style.display = '';
@@ -1621,7 +1764,6 @@ function spinUpgraderGame(){
   });
 }
 
-/* ===== TABS ===== */
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     if(spinning || bigWheelSpinning || upgGame.spinning) return;
@@ -1632,16 +1774,13 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.getElementById('tab-' + tab.dataset.tab).style.display = '';
 
     if(tab.dataset.tab === 'upgrader' && !upgGame.spinning){
-      // при переходе на вкладку — если не в середине игры, вернём на шаг 1
       if(upgStep3.style.display === 'none'){
-        // остаёмся на текущем шаге, просто обновим сетки
         refreshUpgraderTab();
       }
     }
   });
 });
 
-/* ===== EVENTS ===== */
 spinBtn.addEventListener('click', spin);
 bonusBtn.addEventListener('click', () => {
   state.balance += 50; SFX.bonus(); save(); renderBalance(); updateControls();
@@ -1685,7 +1824,6 @@ minesBet.addEventListener('keypress', (e) => { if(e.key === 'Enter') startMines(
 wheelSpinBtn.addEventListener('click', spinBigWheel);
 wheelBet.addEventListener('keypress', (e) => { if(e.key === 'Enter') spinBigWheel(); });
 
-/* ===== UPGRADER TAB EVENTS ===== */
 upgSourceGrid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-source]');
   if(!btn || btn.disabled) return;
@@ -1707,7 +1845,6 @@ upgBackBtn.addEventListener('click', () => {
 upgraderSpinBtn.addEventListener('click', spinUpgraderGame);
 upgAgainBtn.addEventListener('click', () => {
   SFX.click();
-  // Пытаемся сразу перезапустить на тот же таргет
   if(upgGame.sourceId && upgGame.targetId && state.inventory[upgGame.sourceId]){
     selectUpgTarget(upgGame.targetId);
   } else {
@@ -1719,7 +1856,6 @@ upgNewBtn.addEventListener('click', () => {
   resetUpgGame();
 });
 
-/* ===== ADMIN ===== */
 const adminBtn = document.getElementById('adminBtn');
 const adminAuth = document.getElementById('adminAuth');
 const adminPass = document.getElementById('adminPass');
@@ -1752,7 +1888,7 @@ function openAdminAuth(){
   adminPass.value = ''; adminErr.textContent = '';
   adminPass.classList.remove('err');
   adminAuth.classList.add('show');
-  setTimeout(() => adminPass.focus(), 100);
+  setTimeout(() => adminPass.focus(), 150);
 }
 function closeAdminAuth(){ adminAuth.classList.remove('show'); }
 function openAdminPanel(){
@@ -1831,7 +1967,6 @@ admReset.addEventListener('click', () => {
 admClose.addEventListener('click', () => { SFX.click(); closeAdminPanel(); });
 adminPanel.addEventListener('click', (e) => { if(e.target === adminPanel) closeAdminPanel(); });
 
-/* ===== INIT ===== */
 initSnow();
 load();
 updateMuteBtn();
